@@ -39,6 +39,11 @@
   --chart-bar:     #2a7de1;
   --chart-bar-dim: rgba(42,125,225,0.26);
   --chart-grid:    rgba(15,27,45,0.06);
+  --svc-1: #2a7de1;                                        /* サービス別の色（Annualの内訳）：Spotify */
+  --svc-2: #f47230;                                        /* LINE MUSIC */
+  --svc-3: #00b894;                                        /* SoundCloud */
+  --svc-0: #a8b3c4;                                        /* その他・内訳なし */
+  --card-solid: #fbfcfe;                                   /* カードの地色（積み上げグラフの区切り用） */
   --skel-a: rgba(40,90,160,0.07);
   --skel-b: rgba(40,90,160,0.15);
   --font: 'Inter', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
@@ -68,6 +73,11 @@ body.dark {
   --chart-bar:     #5ea5ff;
   --chart-bar-dim: rgba(94,165,255,0.28);
   --chart-grid:    rgba(255,255,255,0.06);
+  --svc-1: #338ced;
+  --svc-2: #e76624;
+  --svc-3: #00a888;
+  --svc-0: #5a677c;
+  --card-solid: #141c2b;
   --skel-a: rgba(255,255,255,0.04);
   --skel-b: rgba(255,255,255,0.10);
   --shadow: 0 4px 24px rgba(0,0,0,0.35);
@@ -195,19 +205,20 @@ button, select, input { font-family: inherit; }
 /* ===========================
    CARD
 =========================== */
-.card, .stat-block, .data-card, .ticket {
+.card, .stat-block, .data-card, .ticket, .artist-item {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   box-shadow: var(--shadow);
   transition: border-color .25s, box-shadow .25s, transform .25s;
 }
-.data-card:hover, .ticket:hover, .stat-block:hover {
+.data-card:hover, .ticket:hover, .stat-block:hover, .artist-item:hover {
   border-color: color-mix(in srgb, var(--accent-a) 55%, transparent);
   box-shadow: var(--shadow-hover);
 }
 .data-card:hover { transform: translateY(-2px); }
 .card { padding: 24px; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
+.card-head.wrap { flex-wrap: wrap; }
 .card-label, .stat-block-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; color: var(--text-muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .label-sub { font-family: var(--font); letter-spacing: 0; font-size: 11px; opacity: .75; }
 .more-link { font-size: 12px; font-weight: 600; color: var(--accent-a); text-decoration: none; white-space: nowrap; }
@@ -282,6 +293,47 @@ button, select, input { font-family: inherit; }
 }
 .more-btn:hover { border-color: var(--accent-a); background: color-mix(in srgb, var(--accent-a) 8%, transparent); }
 .more-btn:active { transform: scale(0.97); }
+.sub-time { color: var(--text-muted); }
+
+/* ===========================
+   SERVICE BREAKDOWN（Annual：サービス別の内訳）
+   色は :root / body.dark の --svc-1〜3 と --svc-0
+=========================== */
+.svc-bar { display: flex; gap: 2px; height: 10px; margin: 12px 0 10px; }
+.svc-bar span { min-width: 3px; border-radius: 2px; }
+.svc-bar span:first-child { border-top-left-radius: 5px; border-bottom-left-radius: 5px; }
+.svc-bar span:last-child  { border-top-right-radius: 5px; border-bottom-right-radius: 5px; }
+.svc-legend { display: flex; flex-direction: column; gap: 5px; }
+.svc-row { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; }
+.svc-dot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+.svc-val { margin-left: auto; font-family: var(--mono); font-size: 11px; font-weight: 400; color: var(--text-muted); white-space: nowrap; }
+.chart-legend { display: flex; gap: 4px 14px; flex-wrap: wrap; font-size: 11px; color: var(--text-muted); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
+
+/* ===========================
+   ARTISTS（アーティスト別の累計）
+=========================== */
+.artist-rows { display: flex; flex-direction: column; gap: 10px; }
+.artist-item { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 10px; padding: 14px 18px; border-radius: 16px; }
+.artist-item-rank { font-family: var(--mono); font-size: 12px; color: var(--text-muted); padding-top: 4px; }
+.artist-item-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.artist-item-name { font-size: 15px; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.artist-item-min { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.artist-item-min .unit { font-size: 11px; }
+.meter { height: 6px; border-radius: 99px; background: var(--chart-grid); margin: 8px 0; overflow: hidden; }
+.meter span { display: block; height: 100%; min-width: 3px; border-radius: 99px; background: var(--chart-bar); }
+.artist-item-meta { font-family: var(--mono); font-size: 11px; color: var(--text-muted); line-height: 1.7; }
+.artist-item-meta span:not(.sep) { white-space: nowrap; }
+.artist-item-top { font-size: 12px; margin-top: 2px; overflow-wrap: anywhere; }
+
+/* 検索したアーティストの「今までにこれだけ聴いた」カード */
+.spotlight-name { font-size: clamp(20px, 3vw, 30px); font-weight: 800; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.spotlight-line { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 6px 0 4px; font-size: 14px; color: var(--text-muted); }
+.spotlight-num { font-size: clamp(30px, 5vw, 52px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+
+/* 他のページのアーティスト名 → Artistsページへのリンク */
+.artist-link { color: inherit; text-decoration: none; cursor: pointer; }
+.artist-link:hover { color: var(--accent-a); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ===========================
    LIVE（チケット風カード）
@@ -389,6 +441,8 @@ button, select, input { font-family: inherit; }
   .latest-inner > :first-child { grid-column: 1 / -1; }
   .stat-row.three { grid-template-columns: 1fr 1fr; }
   .stat-row.three .stat-block:first-child { grid-column: 1 / -1; }
+  .topnav { padding: 0 20px; gap: 10px; }
+  .tab { padding: 7px 9px; }
 }
 @media (max-width: 680px) {
   .topnav {
@@ -399,7 +453,7 @@ button, select, input { font-family: inherit; }
   .content { padding: 20px 16px calc(96px + env(safe-area-inset-bottom)); }
   .tabs {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 100;
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px;   /* タブの数に合わせて等分 */
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
     background: var(--nav-bg);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
@@ -420,6 +474,10 @@ button, select, input { font-family: inherit; }
   .ticket-body { padding: 12px 14px; }
   .filter-bar { width: 100%; }
   .search-input { flex: 1 1 160px; width: auto; }
+  .artist-item { grid-template-columns: 36px minmax(0, 1fr); padding: 12px 14px; }
+  .artist-item-min { font-size: 16px; }
+  .artist-item-meta .sep { display: none; }
+  .artist-item-meta .range { display: block; }                 /* 聴いた期間は次の行に */
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -452,7 +510,9 @@ button, select, input { font-family: inherit; }
     <nav class="tabs" aria-label="セクション">
       <a class="tab" href="#dashboard" data-section="dashboard"><span class="tab-icon" aria-hidden="true">🏠</span>Home</a>
       <a class="tab" href="#weekly"    data-section="weekly"><span class="tab-icon" aria-hidden="true">📅</span>Weekly</a>
+      <a class="tab" href="#monthly"   data-section="monthly"><span class="tab-icon" aria-hidden="true">🗓️</span>Monthly</a>
       <a class="tab" href="#annual"    data-section="annual"><span class="tab-icon" aria-hidden="true">🏆</span>Annual</a>
+      <a class="tab hidden" href="#artists" data-section="artists" id="artistsTab"><span class="tab-icon" aria-hidden="true">🎤</span>Artists</a>
       <a class="tab" href="#live"      data-section="live"><span class="tab-icon" aria-hidden="true">🎫</span>Live</a>
     </nav>
     <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="テーマを切り替え">🌙</button>
@@ -529,6 +589,32 @@ button, select, input { font-family: inherit; }
     <div id="weeklyMore" class="more-wrap"></div>
   </section>
 
+  <!-- ===== MONTHLY ===== -->
+  <section id="monthly" class="hidden">
+    <div class="section-header anim">
+      <div>
+        <h2>Monthly History</h2>
+        <p class="section-sub">月ごとの記録</p>
+      </div>
+      <div class="filter-bar">
+        <span id="monthlyCount" class="count-chip"></span>
+        <select id="monthlyYearFilter" aria-label="年で絞り込み" onchange="monthlyExpanded = false; renderMonthly(); renderMonthlyChart(); enterSection('monthly')">
+          <option value="all">すべての年</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card anim mb">
+      <div class="card-head"><div class="card-label" id="monthlyChartLabel">MONTHLY TREND</div></div>
+      <div class="chart-wrap"><canvas id="monthlyChart" aria-label="月ごとの再生時間グラフ" role="img"></canvas></div>
+    </div>
+
+    <div id="monthlyList" class="card-grid">
+      <span class="skel skel-card"></span><span class="skel skel-card"></span><span class="skel skel-card"></span>
+    </div>
+    <div id="monthlyMore" class="more-wrap"></div>
+  </section>
+
   <!-- ===== ANNUAL ===== -->
   <section id="annual" class="hidden">
     <div class="section-header anim">
@@ -537,9 +623,64 @@ button, select, input { font-family: inherit; }
         <p class="section-sub">年間サマリー</p>
       </div>
     </div>
+
+    <div class="card anim mb">
+      <div class="card-head wrap">
+        <div class="card-label">ANNUAL TREND</div>
+        <div id="annualLegend" class="chart-legend"></div>
+      </div>
+      <div class="chart-wrap"><canvas id="annualChart" aria-label="年ごとの再生時間グラフ（サービス別）" role="img"></canvas></div>
+    </div>
+
     <div id="annualList" class="card-grid">
       <span class="skel skel-card"></span><span class="skel skel-card"></span>
     </div>
+  </section>
+
+  <!-- ===== ARTISTS（アーティスト別の累計） ===== -->
+  <section id="artists" class="hidden">
+    <div class="section-header anim">
+      <div>
+        <h2>Artists</h2>
+        <p class="section-sub" id="artistsSub">アーティストごとの累計（Spotifyの再生履歴）</p>
+      </div>
+      <div class="filter-bar">
+        <span id="artistCount" class="count-chip"></span>
+        <input id="artistSearch" class="search-input" type="search" placeholder="🔍 アーティスト名" aria-label="アーティストを検索" oninput="artistsShown = ARTISTS_SHOW; renderArtists()">
+        <select id="artistSort" aria-label="並び順" onchange="artistsShown = ARTISTS_SHOW; renderArtists(); enterSection('artists')">
+          <option value="minutes">再生時間が多い順</option>
+          <option value="plays">再生回数が多い順</option>
+          <option value="last">最近聴いた順</option>
+          <option value="first">聴き始めが古い順</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="artistSpotlight"></div>   <!-- 検索したアーティストの累計カードがここに出る -->
+
+    <div class="stat-row three">
+      <div class="stat-block anim">
+        <div class="stat-block-label">MOST PLAYED ARTIST</div>
+        <div id="artistTopName" class="stat-block-num sm grad-text">—</div>
+        <div id="artistTopSub" class="stat-block-sub"></div>
+      </div>
+      <div class="stat-block anim">
+        <div class="stat-block-label">ARTISTS</div>
+        <div id="artistTotal" class="stat-block-num sm grad-text">—</div>
+        <div class="stat-block-sub">聴いたことのあるアーティスト</div>
+      </div>
+      <div class="stat-block anim">
+        <div class="stat-block-label">TOTAL TIME</div>
+        <div id="artistMinutes" class="stat-block-num sm grad-text">—</div>
+        <div id="artistMinutesSub" class="stat-block-sub"></div>
+      </div>
+    </div>
+
+    <div id="artistList" class="artist-rows">
+      <span class="skel skel-line" style="height:80px"></span>
+      <span class="skel skel-line" style="height:80px"></span>
+    </div>
+    <div id="artistMore" class="more-wrap"></div>
   </section>
 
   <!-- ===== LIVE ===== -->
@@ -595,28 +736,49 @@ button, select, input { font-family: inherit; }
    CONFIG
 =========================== */
 const BASE = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSPJOnhUFFyWx7838ZfQeAY1gemOhCvO_leTg8hwWMePG2kZ08_UnIQE2bHKTU18RkR5P5Ow5oHV5Xf/pub";
-const weeklyUrl = `${BASE}?gid=0&single=true&output=csv`;
-const yearUrl   = `${BASE}?gid=575136021&single=true&output=csv`;
-const liveUrl   = `${BASE}?gid=1117584699&single=true&output=csv`;
+const weeklyUrl = `${BASE}?gid=0&single=true&output=csv`;            // タブ「Weekly」
+const monthUrl  = `${BASE}?gid=1766507463&single=true&output=csv`;   // タブ「Month」
+const yearUrl   = `${BASE}?gid=575136021&single=true&output=csv`;    // タブ「Years」
+const liveUrl   = `${BASE}?gid=1117584699&single=true&output=csv`;   // タブ「ライブ履歴」
+
+// アーティスト別の累計（タブ「Artists」）
+// シートにタブを足したら、そのタブを開いたときのURLの「gid=」の数字を "" の中に入れる（空のままだとArtistsページは非表示）
+const ARTISTS_GID = "";
+const artistGid = String(ARTISTS_GID).replace(/\D/g, "");            // 「gid=123」と貼っても数字だけ使う
+const artistUrl = artistGid ? `${BASE}?gid=${artistGid}&single=true&output=csv` : "";
 
 // Spotify（空にするとカードは非表示）
 const SPOTIFY_URL = "https://open.spotify.com/playlist/1snbdIdAHzGesplNtkzMPC?si=6e935d5372ac4b47";
 
+// Yearsタブのサービス別の列（「minutes」と「artist1」の間の列）の色と表示名
+// 色は --svc-1〜3 の3色まで。ここにない列名は空いている色を順に使い、4つ目以降は「その他」にまとめる
+const SERVICE_SLOTS = { spotify: 1, linemusic: 2, soundcloud: 3 };
+const SERVICE_NAMES = { linemusic: "LINE MUSIC" };
+const REST_LABEL    = "その他・内訳なし";
+
 const CHART_WEEKS   = 5;      // ホームのグラフに出す週数
 const WEEKLY_SHOW   = 5;      // Weeklyページで最初に出す週数
+const MONTHLY_SHOW  = 6;      // Monthlyページで最初に出す月数
+const ARTISTS_SHOW  = 30;     // Artistsページで最初に出す組数（「もっと見る」で同じ数ずつ増える）
 const FETCH_TIMEOUT = 15000;  // 通信を諦めるまでのミリ秒
 const SPLASH_MIN    = 1200;   // ローディング画面を最低何ミリ秒見せるか
-const CACHE_KEY     = "mma-cache-v1";
+const CACHE_KEY     = "mma-cache-v2";
 const NOW           = new Date();
 const THIS_YEAR     = String(NOW.getFullYear());
 const TODAY         = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; })();
-const SECTIONS      = ["dashboard", "weekly", "annual", "live"];
+const SECTIONS      = ["dashboard", "weekly", "monthly", "annual", "artists", "live"];
 const REDUCED       = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-let weeklyData = [], yearlyData = [], liveData = [];
-let chartInst = null;
+let weeklyData = [], monthlyData = [], yearlyData = [], liveData = [], artistData = [];
+let yearServices = [];            // Yearsタブのサービス列（parseYearで決まる）
+let artistByName = new Map();     // アーティスト名 → 累計データ（他ページからのリンク用）
+let artistByKey  = new Map();     // 表記ゆれをならした名前・別名 → 累計データ
+let artistFailed = false;         // Artistsタブの読み込みに失敗したか
+let chartInst = null, monthChartInst = null, annualChartInst = null;
 let currentSection = "dashboard";
 let weeklyExpanded = false;
+let monthlyExpanded = false;
+let artistsShown = ARTISTS_SHOW;
 let hasRendered = false;
 let loading = false;
 const startedAt = performance.now();
@@ -630,6 +792,23 @@ const fmt = n => Number(n).toLocaleString("ja-JP");
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const cssVar = name => getComputedStyle(document.body).getPropertyValue(name).trim();  // CSSの色変数を読む
+// 分 → 「170時間8分」
+const fmtDur = min => min < 60 ? `${fmt(min)}分` : `${fmt(Math.floor(min / 60))}時間${min % 60 ? `${min % 60}分` : ""}`;
+// 割合 → 「11%」（1%未満・99%超は小数1桁）
+const pctText = (part, total) => {
+  const p = total ? part / total * 100 : 0;
+  return (p > 0 && p < 1) || (p > 99 && p < 100) ? `${p.toFixed(1)}%` : `${Math.round(p)}%`;
+};
+// 名前の表記ゆれをならす（全角/半角・大文字/小文字・空白・アポストロフィ）
+const normName = s => String(s ?? "").normalize("NFKC").toLowerCase().replace(/[’‘`´]/g, "'").replace(/\s+/g, "");
+// "2026/12/14"（または "12/14/2026"）→ 20261214（並べ替え用。日付でなければ 0）
+const dateNum = s => {
+  const t = String(s || "");
+  let m = t.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+  if (m) return m[1] * 10000 + m[2] * 100 + +m[3];
+  m = t.match(/(\d{1,2})\D+(\d{1,2})\D+(\d{4})/);
+  return m ? m[3] * 10000 + m[1] * 100 + +m[2] : 0;
+};
 
 /* ===========================
    SPLASH
@@ -701,10 +880,16 @@ function getText(url) {
   return fetch(url, { cache: "no-store", signal })
     .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); });
 }
+// なくてもページ全体は止めないタブ用（Month / Artists）。失敗したら null を返す
+function getOptional(url) {
+  return url ? getText(url).catch(err => { console.warn("読み込めないタブがあります:", url, err); return null; }) : Promise.resolve(null);
+}
 function applyData(d) {
-  weeklyData = parseWeekly(d.w);
-  yearlyData = parseYear(d.y);
-  liveData   = parseLive(d.l);
+  weeklyData  = parseWeekly(d.w);
+  monthlyData = parseMonthly(d.m || "");
+  yearlyData  = parseYear(d.y);
+  liveData    = parseLive(d.l);
+  artistData  = parseArtists(d.a || "");
 }
 function showError(msg) {
   $("errorText").textContent = "⚠ " + msg;
@@ -729,9 +914,13 @@ async function loadData() {
   }
 
   try {
-    const [w, y, l] = await Promise.all([weeklyUrl, yearUrl, liveUrl].map(getText));
-    const changed = !cache || cache.w !== w || cache.y !== y || cache.l !== l;
-    const fresh = { w, y, l, at: Date.now() };
+    const [w, y, l, m, a] = await Promise.all([
+      getText(weeklyUrl), getText(yearUrl), getText(liveUrl), getOptional(monthUrl), getOptional(artistUrl)
+    ]);
+    artistFailed = !!artistUrl && a === null;
+    // 読み込めなかったタブは、前回のデータがあればそれを使う
+    const fresh = { w, y, l, m: m ?? cache?.m ?? "", a: a ?? cache?.a ?? "", at: Date.now() };
+    const changed = !cache || ["w", "y", "l", "m", "a"].some(k => cache[k] !== fresh[k]);
     writeCache(fresh);
     if (!hasRendered) {
       applyData(fresh);
@@ -757,8 +946,9 @@ async function loadData() {
 /* ===========================
    PARSE
 =========================== */
-function parseCSV(text) {
-  text = text.replace(/^\uFEFF/, "");
+// CSV全体を行×セルにする（1行目＝見出しも含む）
+function csvRows(text) {
+  text = String(text || "").replace(/^\uFEFF/, "");
   const rows = [];
   let row = [], field = "", inQuotes = false;
   for (let i = 0; i < text.length; i++) {
@@ -772,24 +962,117 @@ function parseCSV(text) {
     else if (c !== "\r") field += c;
   }
   if (field || row.length) { row.push(field); rows.push(row); }
-  return rows.slice(1).map(r => r.map(s => s.trim())).filter(r => r.some(Boolean));
+  return rows.map(r => r.map(s => s.trim()));
+}
+// 見出し行を除いたデータ行（空行は捨てる）
+function parseCSV(text) {
+  return csvRows(text).slice(1).filter(r => r.some(Boolean));
 }
 const num = v => Number(String(v || "").replace(/,/g, "")) || 0;
+// 「-」や「？」だけのセルは未入力として扱う
+const BLANKS = new Set(["-", "－", "ー", "―", "—", "–", "?", "？"]);
+const val = v => { const s = String(v ?? "").trim(); return BLANKS.has(s) ? "" : s; };
 
-function parseWeekly(csv) {
+// Weekly / Month 共通の並び：年, 週(月), 分, アーティスト×3, (曲, アーティスト)×3
+// 分もアーティストも曲も入っていない行（「？」だけの行など）は、まだ記録がないものとして出さない
+function parsePeriods(csv) {
   return parseCSV(csv).map(c => ({
-    year: c[0] || "", week: c[1] || "", minutes: num(c[2]),
-    tops: [c[3], c[4], c[5]].filter(Boolean),
+    year: val(c[0]), label: val(c[1]), minutes: num(c[2]),
+    tops: [c[3], c[4], c[5]].map(val).filter(Boolean),
     repeats: [[c[6], c[7]], [c[8], c[9]], [c[10], c[11]]]
-      .filter(([t, a]) => t || a)
-      .map(([t, a]) => ({ title: t || "", artist: a || "" }))
-  })).filter(w => w.year);
+      .map(([t, a]) => ({ title: val(t), artist: val(a) }))
+      .filter(r => r.title || r.artist)
+  })).filter(p => p.year && (p.minutes || p.tops.length || p.repeats.length));
 }
+function parseWeekly(csv) {
+  return parsePeriods(csv).map(p => ({ ...p, week: p.label }));
+}
+function parseMonthly(csv) {
+  const list = parsePeriods(csv).map(p => {
+    const n = Number((p.label.match(/\d+/) || [])[0]);
+    const m = n >= 1 && n <= 12 ? n : 0;                       // 月の数字（1〜12）。読めなければ 0
+    return { ...p, m, month: m ? `${m}月` : p.label };
+  });
+  // 年と月が読めていれば古い順に並べ直す（シートの行の順番が前後していてもOK）
+  if (list.every(p => p.m && Number(p.year))) list.sort((a, b) => (a.year * 12 + a.m) - (b.year * 12 + b.m));
+  return list;
+}
+
+// Yearsタブ：year, minutes, [サービス別の分 …], artist1〜
+// 「minutes」と最初の「artist〜」の間にある列を、見出しの名前のままサービスとして読む（列を足しても減らしてもOK）
 function parseYear(csv) {
-  return parseCSV(csv).map(c => ({
-    year: c[0] || "", minutes: num(c[1]), songs: num(c[2]),
-    artists: [c[3], c[4], c[5], c[6], c[7]].filter(Boolean)
-  })).filter(y => y.year);
+  const rows = csvRows(csv);
+  const head = rows[0] || [];
+  let firstArtist = head.findIndex(h => /artist|アーティスト/i.test(h));
+  if (firstArtist < 2) firstArtist = Math.max(2, head.length - 5);          // 見出しで分からないときは後ろの5列をアーティストとみなす
+  const songsCol = head.findIndex((h, i) => i >= 2 && i < firstArtist && /^(songs?|曲数?)$/i.test(h));
+  const cols = [];
+  for (let i = 2; i < firstArtist; i++) if (i !== songsCol && head[i]) cols.push(i);
+
+  // サービスごとの色（--svc-1〜3）を決める：決まった名前 → 空いている色 → 残りは「その他」(0)
+  const keyOf = i => head[i].toLowerCase().replace(/[\s_\-]/g, "");
+  const used = new Set(cols.map(i => SERVICE_SLOTS[keyOf(i)]).filter(Boolean));
+  const free = [1, 2, 3].filter(n => !used.has(n));
+  yearServices = cols.map(i => {
+    const key = keyOf(i);
+    return { col: i, label: SERVICE_NAMES[key] || head[i], slot: SERVICE_SLOTS[key] || free.shift() || 0 };
+  });
+
+  return rows.slice(1).filter(r => r.some(Boolean)).map(c => {
+    const bySlot = {};
+    let sum = 0;
+    yearServices.forEach(s => {
+      const v = num(c[s.col]);
+      sum += v;
+      if (s.slot) bySlot[s.slot] = v;
+    });
+    const minutes = num(c[1]) || sum;                                       // 合計が空なら、サービス別の合計を使う
+    const colored = Object.values(bySlot).reduce((a, b) => a + b, 0);
+    return {
+      year: val(c[0]), minutes, bySlot,
+      rest: Math.max(0, minutes - colored),                                 // 色つきのサービスに入らない分
+      songs: songsCol >= 0 ? num(c[songsCol]) : 0,
+      artists: c.slice(firstArtist).map(val).filter(Boolean)
+    };
+  }).filter(y => y.year);
+}
+
+// Artistsタブ：artist, minutes, plays, tracks, first, last, topTrack, topTrackPlays, alias（見出しの名前で探す）
+function parseArtists(csv) {
+  const rows = csvRows(csv);
+  const head = (rows[0] || []).map(h => h.toLowerCase().replace(/[\s_]/g, ""));
+  const col = (name, fallback) => { const i = head.indexOf(name); return i >= 0 ? i : fallback; };
+  const C = {
+    artist: col("artist", 0), minutes: col("minutes", 1), plays: col("plays", 2), tracks: col("tracks", 3),
+    first: col("first", 4), last: col("last", 5), topTrack: col("toptrack", 6), topTrackPlays: col("toptrackplays", 7),
+    alias: col("alias", -1)
+  };
+  const list = rows.slice(1).filter(r => r.some(Boolean)).map(c => ({
+    artist: c[C.artist] || "", minutes: num(c[C.minutes]), plays: num(c[C.plays]), tracks: num(c[C.tracks]),
+    first: c[C.first] || "", last: c[C.last] || "",
+    topTrack: c[C.topTrack] || "", topTrackPlays: num(c[C.topTrackPlays]),
+    alias: C.alias >= 0 ? (c[C.alias] || "") : ""
+  })).filter(a => a.artist);
+
+  list.sort((a, b) => b.minutes - a.minutes || b.plays - a.plays);         // 再生時間の多い順 ＝ 全体の順位
+  artistByName = new Map();
+  artistByKey  = new Map();
+  list.forEach((a, i) => {
+    a.rank = i + 1;
+    a.firstNum = dateNum(a.first);
+    a.lastNum  = dateNum(a.last);
+    a.nkey = normName(a.artist);
+    const aliases = a.alias.split(/[,、，;；\n]/).map(normName).filter(Boolean);
+    a.skey = [a.nkey, ...aliases].join("\n");                               // 検索用（別名もここに入る）
+    artistByName.set(a.artist, a);
+    [a.nkey, ...aliases].forEach(k => { if (!artistByKey.has(k)) artistByKey.set(k, a); });   // 同じ読みなら順位が上の方
+  });
+  return list;
+}
+// 名前から累計データを探す（まず表記そのまま、次に表記ゆれをならして）
+function findArtist(name) {
+  if (!name || !artistData.length) return null;
+  return artistByName.get(name) || artistByKey.get(normName(name)) || null;
 }
 
 const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
@@ -821,15 +1104,25 @@ function parseLive(csv) {
 =========================== */
 function renderAll(animate = true) {
   fillYearFilter("weeklyYearFilter", weeklyData);
+  fillYearFilter("monthlyYearFilter", monthlyData);
   fillYearFilter("liveYearFilter", liveData);
   updateDashboard();
   renderWeekly();
+  renderMonthly();
   renderAnnual();
+  renderArtistStats();
+  renderArtists();
   renderLiveStats();
   renderLive();
-  if (currentSection === "dashboard") renderChart(animate);
+  renderSectionChart(animate);
   if (animate) enterSection(currentSection);
   hasRendered = true;
+}
+// いま開いているページのグラフだけ描く（隠れているcanvasには描けないため）
+function renderSectionChart(animate = true) {
+  if (currentSection === "dashboard") renderChart(animate);
+  if (currentSection === "monthly")   renderMonthlyChart(animate);
+  if (currentSection === "annual")    renderAnnualChart(animate);
 }
 
 function fillYearFilter(id, data) {
@@ -875,16 +1168,22 @@ function updateDashboard() {
   setCount($("latestMinutes"), latest.minutes, "分");
 }
 
+// アーティスト名。Artistsタブに同じ名前があれば、累計ページへのリンクにする
+function artistHtml(name) {
+  const a = findArtist(name);
+  if (!a) return esc(name);
+  return `<a class="artist-link" href="#artists" data-artist="${esc(a.artist)}" title="累計 ${fmt(a.minutes)}分・${fmt(a.plays)}回">${esc(name)}</a>`;
+}
 function artistListHtml(list, marks) {
   if (!list.length) return `<div class="track-artist" style="font-size:13px">—</div>`;
   return `<div class="artist-list">${list.map((a, i) => `
-    <div class="artist-row"><span class="artist-rank">${marks ? marks[i] : "#" + (i + 1)}</span><span>${esc(a)}</span></div>`).join("")}</div>`;
+    <div class="artist-row"><span class="artist-rank">${marks ? (marks[i] ?? i + 1) : "#" + (i + 1)}</span><span>${artistHtml(a)}</span></div>`).join("")}</div>`;
 }
 function trackListHtml(list) {
   if (!list.length) return `<div class="track-artist" style="font-size:13px">—</div>`;
   return `<div class="artist-list">${list.map((r, i) => `
     <div class="artist-row"><span class="artist-rank">#${i + 1}</span>
-      <span>${esc(r.title)}${r.artist ? ` <span class="track-artist">— ${esc(r.artist)}</span>` : ""}</span></div>`).join("")}</div>`;
+      <span>${esc(r.title)}${r.artist ? ` <span class="track-artist">— ${artistHtml(r.artist)}</span>` : ""}</span></div>`).join("")}</div>`;
 }
 function pctHtml(cur, prev, title) {
   if (!prev || !cur) return "";
@@ -920,17 +1219,9 @@ function renderWeekly() {
 
   $("weeklyCount").textContent = canLimit && !weeklyExpanded ? `直近${data.length}週 / 全${total}週` : `${total}週`;
 
-  const nowBadge  = `<span class="badge"><span class="eq xs"><span></span><span></span><span></span></span>LATEST</span>`;
-  const bestBadge = `<span class="badge best">🔥 BEST</span>`;
-  $("weeklyList").innerHTML = data.length ? data.map(w => `
-    <article class="data-card anim ${w === latest ? "is-latest" : ""}">
-      <div class="data-card-title"><span class="yr">${esc(w.year)}</span>${esc(w.week)}${w === latest ? nowBadge : ""}${w === best ? bestBadge : ""}</div>
-      <div class="data-card-time">⏱ ${fmt(w.minutes)} 分</div>
-      <hr class="data-card-divider">
-      <div class="mini-label">TOP ARTISTS</div>
-      ${artistListHtml(w.tops)}
-      ${w.repeats.length ? `<hr class="data-card-divider"><div class="mini-label">REPEAT TRACKS</div>${trackListHtml(w.repeats)}` : ""}
-    </article>`).join("") : `<div class="empty">この年の記録はありません</div>`;
+  $("weeklyList").innerHTML = data.length
+    ? data.map(w => periodCardHtml(w, w.week, w === latest, w === best, "REPEAT TRACKS")).join("")
+    : `<div class="empty">この年の記録はありません</div>`;
 
   $("weeklyMore").innerHTML = !canLimit ? "" : weeklyExpanded
     ? `<button class="more-btn" onclick="toggleWeekly()">直近${WEEKLY_SHOW}週だけ表示 ↑</button>`
@@ -940,6 +1231,76 @@ function toggleWeekly() {
   weeklyExpanded = !weeklyExpanded;
   renderWeekly();
   if (!weeklyExpanded) window.scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" });
+}
+
+// 週・月のカード（Weekly / Monthly 共通）
+function periodCardHtml(p, title, isLatest, isBest, trackLabel, showHours) {
+  const nowBadge  = `<span class="badge"><span class="eq xs"><span></span><span></span><span></span></span>LATEST</span>`;
+  const bestBadge = `<span class="badge best">🔥 BEST</span>`;
+  const hours = showHours && p.minutes >= 60 ? ` <span class="sub-time">· ${fmtDur(p.minutes)}</span>` : "";
+  return `
+    <article class="data-card anim ${isLatest ? "is-latest" : ""}">
+      <div class="data-card-title"><span class="yr">${esc(p.year)}</span>${esc(title)}${isLatest ? nowBadge : ""}${isBest ? bestBadge : ""}</div>
+      <div class="data-card-time">⏱ ${fmt(p.minutes)} 分${hours}</div>
+      <hr class="data-card-divider">
+      <div class="mini-label">TOP ARTISTS</div>
+      ${artistListHtml(p.tops)}
+      ${p.repeats.length ? `<hr class="data-card-divider"><div class="mini-label">${trackLabel}</div>${trackListHtml(p.repeats)}` : ""}
+    </article>`;
+}
+
+/* ===========================
+   MONTHLY（Monthタブ）
+=========================== */
+function renderMonthly() {
+  const year = $("monthlyYearFilter").value;
+  const latest = monthlyData.at(-1);
+  const best = monthlyData.reduce((a, b) => (b.minutes > (a?.minutes ?? 0) ? b : a), null);
+  let data = [...monthlyData].reverse().filter(p => year === "all" || p.year === year);
+  const total = data.length;
+  const canLimit = year === "all" && total > MONTHLY_SHOW;
+  if (canLimit && !monthlyExpanded) data = data.slice(0, MONTHLY_SHOW);
+
+  $("monthlyCount").textContent = canLimit && !monthlyExpanded ? `直近${data.length}か月 / 全${total}か月` : `${total}か月`;
+
+  $("monthlyList").innerHTML = data.length
+    ? data.map(p => periodCardHtml(p, p.month, p === latest, p === best, "TOP TRACKS", true)).join("")
+    : `<div class="empty">${monthlyData.length ? "この年の記録はありません" : "まだ記録がありません"}</div>`;
+
+  $("monthlyMore").innerHTML = !canLimit ? "" : monthlyExpanded
+    ? `<button class="more-btn" onclick="toggleMonthly()">直近${MONTHLY_SHOW}か月だけ表示 ↑</button>`
+    : `<button class="more-btn" onclick="toggleMonthly()">すべて表示（残り${total - MONTHLY_SHOW}か月） ↓</button>`;
+}
+function toggleMonthly() {
+  monthlyExpanded = !monthlyExpanded;
+  renderMonthly();
+  if (!monthlyExpanded) window.scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" });
+}
+
+// 月ごとの棒グラフ：年を選んでいればその年の1〜12月、「すべての年」なら最新の月までの12か月
+function renderMonthlyChart(animate = true) {
+  if (typeof Chart === "undefined") return;
+  if (monthChartInst) { monthChartInst.destroy(); monthChartInst = null; }
+  const year = $("monthlyYearFilter").value;
+  const byKey = new Map(monthlyData.filter(p => p.m && Number(p.year)).map(p => [Number(p.year) * 12 + p.m - 1, p]));
+  if (!byKey.size) { $("monthlyChartLabel").textContent = "MONTHLY TREND"; return; }
+
+  const start = year === "all" ? Math.max(...byKey.keys()) - 11 : Number(year) * 12;
+  const slots = Array.from({ length: 12 }, (_, i) => {
+    const k = start + i;
+    return { y: Math.floor(k / 12), m: k % 12 + 1, row: byKey.get(k) || null };
+  });
+  const values = slots.map(s => s.row ? s.row.minutes : null);              // 記録のない月は棒なし
+  const have = values.filter(v => v !== null);
+  if (!have.length) { $("monthlyChartLabel").textContent = "MONTHLY TREND"; return; }
+  const avg = Math.round(have.reduce((a, b) => a + b, 0) / have.length);
+  const mark = values.reduce((last, v, i) => (v !== null ? i : last), 0);   // いちばん新しい月を濃い色に
+
+  $("monthlyChartLabel").innerHTML =
+    `MONTHLY TREND<span class="label-sub">${year === "all" ? "直近12か月" : esc(year) + "年"} · 平均 ${fmt(avg)}分</span>`;
+  monthChartInst = barChart($("monthlyChart"),
+    slots.map((s, i) => (i === 0 || s.m === 1) && year === "all" ? [`${s.m}月`, String(s.y)] : `${s.m}月`),
+    values, slots.map(s => `${s.y}年 ${s.m}月`), avg, animate, mark);
 }
 
 /* ===========================
@@ -953,13 +1314,193 @@ function renderAnnual() {
     return `
     <article class="data-card anim">
       <div class="data-card-title">${esc(y.year)}</div>
-      <div class="data-card-time">⏱ ${fmt(y.minutes)} 分 · ${fmt(y.songs)} 曲 ${pctHtml(y.minutes, prev?.minutes, "前年比")}</div>
+      <div class="data-card-time">⏱ ${fmt(y.minutes)} 分${y.songs ? ` · ${fmt(y.songs)} 曲` : ""} ${pctHtml(y.minutes, prev?.minutes, "前年比")}</div>
+      ${serviceHtml(y)}
       <hr class="data-card-divider">
       <div class="mini-label">TOP ARTISTS</div>
       ${artistListHtml(y.artists, marks)}
     </article>`;
   }).join("") : `<div class="empty">まだ記録がありません</div>`;
 }
+
+// その年のサービス別の内訳：[{ label, color, minutes }]（0分のサービスは出さない）
+function serviceParts(y) {
+  const parts = yearServices.filter(s => s.slot && y.bySlot[s.slot] > 0)
+    .map(s => ({ label: s.label, color: `var(--svc-${s.slot})`, minutes: y.bySlot[s.slot] }));
+  if (parts.length && y.rest > 0) parts.push({ label: REST_LABEL, color: "var(--svc-0)", minutes: y.rest });
+  return parts;
+}
+// 年カードの中の内訳（横棒＋サービスごとの分と割合）
+function serviceHtml(y) {
+  const parts = serviceParts(y);
+  if (!parts.length) return "";                              // サービス別の列がない・未入力の年は出さない
+  const total = parts.reduce((a, p) => a + p.minutes, 0);
+  return `
+      <div class="svc-bar" role="img" aria-label="${esc(parts.map(p => `${p.label} ${fmt(p.minutes)}分`).join("、"))}">
+        ${parts.map(p => `<span style="flex:${p.minutes} 1 0;background:${p.color}"></span>`).join("")}
+      </div>
+      <div class="svc-legend">
+        ${parts.map(p => `<div class="svc-row"><span class="svc-dot" style="background:${p.color}"></span>${esc(p.label)}<span class="svc-val">${fmt(p.minutes)} 分 · ${pctText(p.minutes, total)}</span></div>`).join("")}
+      </div>`;
+}
+
+// 年ごとの積み上げ棒グラフ（サービス別）。サービスの列がなければ合計だけの棒
+function renderAnnualChart(animate = true) {
+  if (typeof Chart === "undefined" || !yearlyData.length) return;
+  if (annualChartInst) annualChartInst.destroy();
+
+  let sets = yearServices.filter(s => s.slot && yearlyData.some(y => y.bySlot[s.slot] > 0))
+    .map(s => ({ label: s.label, css: `--svc-${s.slot}`, data: yearlyData.map(y => y.bySlot[s.slot] || 0) }));
+  if (!sets.length) sets = [{ label: "合計", css: "--chart-bar", data: yearlyData.map(y => y.minutes) }];
+  else if (yearlyData.some(y => y.rest > 0)) sets.push({ label: REST_LABEL, css: "--svc-0", data: yearlyData.map(y => y.rest) });
+  const stacked = sets.length > 1;
+
+  $("annualLegend").innerHTML = stacked
+    ? sets.map(s => `<span><i class="svc-dot" style="background:var(${s.css})"></i>${esc(s.label)}</span>`).join("") : "";
+
+  const gridColor = cssVar("--chart-grid");
+  const textColor = cssVar("--text-muted");
+  const gapColor  = cssVar("--card-solid");
+  annualChartInst = new Chart($("annualChart"), {
+    type: "bar",
+    data: {
+      labels: yearlyData.map(y => y.year),
+      datasets: sets.map(s => ({
+        label: s.label, data: s.data,
+        backgroundColor: cssVar(s.css), hoverBackgroundColor: cssVar(s.css),
+        borderColor: gapColor, borderWidth: stacked ? { top: 2, right: 0, bottom: 0, left: 0 } : 0,   // 段の間に2pxのすき間
+        borderRadius: 6, maxBarThickness: 56
+      }))
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      animation: REDUCED || !animate ? false : { duration: 900, easing: "easeOutQuart" },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          filter: item => item.parsed.y > 0,
+          callbacks: {
+            title: items => items.length ? `${items[0].label}年` : "",
+            label: c => ` ${c.dataset.label}  ${fmt(c.parsed.y)} 分`,
+            footer: items => stacked && items.length ? `合計 ${fmt(yearlyData[items[0].dataIndex].minutes)} 分` : ""
+          }
+        }
+      },
+      scales: {
+        x: { stacked: true, grid: { display: false }, ticks: { color: textColor, maxRotation: 0, autoSkip: true, font: { family: "'Space Mono'", size: 10 } } },
+        y: { stacked: true, beginAtZero: true, grid: { color: gridColor }, border: { display: false },
+             ticks: { color: textColor, font: { family: "'Space Mono'", size: 10 }, callback: v => fmt(v) } }
+      }
+    }
+  });
+}
+
+/* ===========================
+   ARTISTS（アーティスト別の累計）
+=========================== */
+const ARTIST_SORTS = {
+  minutes: (a, b) => a.rank - b.rank,
+  plays:   (a, b) => b.plays - a.plays || a.rank - b.rank,
+  last:    (a, b) => b.lastNum - a.lastNum || a.rank - b.rank,
+  first:   (a, b) => (a.firstNum || Infinity) - (b.firstNum || Infinity) || a.rank - b.rank
+};
+
+function renderArtistStats() {
+  if (!artistData.length) return;
+  const top = artistData[0];
+  const totalMin = artistData.reduce((a, b) => a + b.minutes, 0);
+  const totalPlays = artistData.reduce((a, b) => a + b.plays, 0);
+  const firsts = artistData.filter(a => a.firstNum).sort((a, b) => a.firstNum - b.firstNum);
+  const lasts  = artistData.filter(a => a.lastNum).sort((a, b) => b.lastNum - a.lastNum);
+  $("artistTopName").textContent = top.artist;
+  $("artistTopSub").textContent  = `${fmt(top.minutes)}分（${fmtDur(top.minutes)}）· ${fmt(top.plays)}回`;
+  setCount($("artistTotal"), artistData.length, "組");
+  setCount($("artistMinutes"), totalMin, "分");
+  const period = firsts.length && lasts.length ? `${firsts[0].first} 〜 ${lasts[0].last}` : "";
+  $("artistMinutesSub").textContent = [period, totalPlays ? `${fmt(totalPlays)}回` : ""].filter(Boolean).join(" · ");
+}
+
+// 1組ぶんの行
+function artistItemHtml(a) {
+  const max = artistData[0]?.minutes || 1;
+  const facts = [fmtDur(a.minutes), a.plays ? `${fmt(a.plays)}回` : "", a.tracks ? `${fmt(a.tracks)}曲` : ""]
+    .filter(Boolean).map(t => `<span>${esc(t)}</span>`).join(" · ");
+  const range = a.first && a.last ? (a.first === a.last ? a.first : `${a.first} → ${a.last}`) : "";   // 聴いた期間
+  const meta = facts + (range ? `<span class="sep"> · </span><span class="range">${esc(range)}</span>` : "");
+  return `
+    <article class="artist-item anim">
+      <div class="artist-item-rank">#${a.rank}</div>
+      <div>
+        <div class="artist-item-head">
+          <span class="artist-item-name">${esc(a.artist)}</span>
+          <span class="artist-item-min">${fmt(a.minutes)}<span class="unit">分</span></span>
+        </div>
+        <div class="meter"><span style="width:${(a.minutes / max * 100).toFixed(2)}%"></span></div>
+        <div class="artist-item-meta">${meta}</div>
+        ${a.topTrack ? `<div class="artist-item-top">♪ ${esc(a.topTrack)}${a.topTrackPlays ? ` <span class="track-artist">${fmt(a.topTrackPlays)}回</span>` : ""}</div>` : ""}
+      </div>
+    </article>`;
+}
+// 検索でいちばん上に来たアーティストの「今までにこれだけ聴いた」カード
+function spotlightHtml(a) {
+  const meta = [a.plays ? `${fmt(a.plays)}回` : "", a.tracks ? `${fmt(a.tracks)}曲` : "", `全体 ${fmt(a.rank)}位`,
+    a.first ? `${a.first} から` : "", a.last ? `最後は ${a.last}` : ""].filter(Boolean).join(" · ");
+  return `
+    <div class="card anim mb">
+      <div class="card-label" style="margin-bottom:10px">🎧 ALL TIME</div>
+      <div class="spotlight-name">${esc(a.artist)}</div>
+      <div class="spotlight-line">今までに <span class="spotlight-num grad-text">${fmt(a.minutes)}<span class="unit">分</span></span> 聴いています<span>（${fmtDur(a.minutes)}）</span></div>
+      <div class="stat-block-sub">${esc(meta)}</div>
+      ${a.topTrack ? `<div class="artist-item-top" style="margin-top:10px">♪ いちばん聴いた曲：${esc(a.topTrack)}${a.topTrackPlays ? ` <span class="track-artist">${fmt(a.topTrackPlays)}回</span>` : ""}</div>` : ""}
+    </div>`;
+}
+
+function renderArtists() {
+  if (!artistUrl) return;
+  const raw = $("artistSearch").value.trim();
+  const q = normName(raw);
+  const data = artistData.filter(a => !q || a.skey.includes(q));
+  data.sort(ARTIST_SORTS[$("artistSort").value] || ARTIST_SORTS.minutes);
+  // 検索中は、名前がぴったり同じものを先頭に
+  if (q) data.sort((a, b) => ((b.artist === raw) - (a.artist === raw)) || ((b.nkey === q) - (a.nkey === q)));
+
+  $("artistCount").textContent = q ? `${fmt(data.length)}組 / 全${fmt(artistData.length)}組` : `${fmt(artistData.length)}組`;
+
+  const hit = q && data.length ? data[0] : null;
+  const rest = hit ? data.slice(1) : data;
+  const shown = rest.slice(0, artistsShown);
+  $("artistSpotlight").innerHTML = hit ? spotlightHtml(hit) : "";
+
+  let empty = "";
+  if (!artistData.length) {
+    empty = artistFailed ? "Artistsタブを読み込めませんでした。ARTISTS_GID の数字と、シートの公開設定を確認してください" : "まだ記録がありません";
+  } else if (!data.length) {
+    empty = `「${esc(raw)}」は見つかりませんでした。Spotifyでの表記（英字のことがあります）で試すか、シートの alias 列に別名を書いてください`;
+  }
+  $("artistList").innerHTML = empty ? `<div class="empty">${empty}</div>` : shown.map(artistItemHtml).join("");
+  $("artistMore").innerHTML = rest.length > shown.length
+    ? `<button class="more-btn" onclick="moreArtists()">もっと見る（残り${fmt(rest.length - shown.length)}組） ↓</button>` : "";
+}
+function moreArtists() {
+  artistsShown += ARTISTS_SHOW;
+  renderArtists();
+}
+// 他のページのアーティスト名を押したとき：そのアーティストを検索した状態でArtistsページを開く
+function openArtist(name) {
+  $("artistSearch").value = name;
+  $("artistSort").value = "minutes";
+  artistsShown = ARTISTS_SHOW;
+  renderArtists();
+  if (currentSection === "artists") { window.scrollTo({ top: 0 }); enterSection("artists"); }
+  else location.hash = "#artists";
+}
+document.addEventListener("click", e => {
+  const link = e.target.closest?.(".artist-link");
+  if (!link) return;
+  e.preventDefault();
+  openArtist(link.dataset.artist);
+});
 
 /* ===========================
    LIVE
@@ -1005,7 +1546,7 @@ function ticketHtml(l) {
     <article class="ticket anim ${l.upcoming ? "upcoming" : ""}">
       <div class="ticket-stub">${stub}</div>
       <div class="ticket-body">
-        <div class="ticket-artist">${esc(l.artist) || "—"}</div>
+        <div class="ticket-artist">${l.artist ? artistHtml(l.artist) : "—"}</div>
         ${l.live ? `<div class="ticket-name">${esc(l.live)}</div>` : ""}
         ${tags.length ? `<div class="ticket-meta">${tags.join("")}</div>` : ""}
       </div>
@@ -1039,13 +1580,13 @@ function renderLive() {
    CHART（棒グラフ＋平均ライン）
    色はCSSの変数（--chart-bar など）から読む
 =========================== */
-function barChart(canvas, labels, values, titles, avg, animate) {
+function barChart(canvas, labels, values, titles, avg, animate, mark) {
   const gridColor = cssVar("--chart-grid");
   const textColor = cssVar("--text-muted");
   const barColor  = cssVar("--chart-bar");
   const barDim    = cssVar("--chart-bar-dim");
   const markColor = cssVar("--accent-b");
-  const last = values.length - 1;
+  const last = mark ?? values.length - 1;                     // 濃い色にする棒（指定がなければ右端）
 
   return new Chart(canvas, {
     type: "bar",
@@ -1121,7 +1662,7 @@ function toggleTheme() {
   applyTheme(dark);
   try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
   if (!weeklyData.length) return;
-  if (currentSection === "dashboard") renderChart();
+  renderSectionChart();
 }
 
 /* ===========================
@@ -1129,7 +1670,8 @@ function toggleTheme() {
 =========================== */
 function showSection() {
   const hash = location.hash.slice(1);
-  const id = SECTIONS.includes(hash) ? hash : "dashboard";
+  const ok = SECTIONS.includes(hash) && (hash !== "artists" || artistUrl);   // Artistsは ARTISTS_GID があるときだけ
+  const id = ok ? hash : "dashboard";
   currentSection = id;
   SECTIONS.forEach(s => $(s).classList.toggle("hidden", s !== id));
   document.querySelectorAll(".tab").forEach(t =>
@@ -1137,7 +1679,7 @@ function showSection() {
   window.scrollTo({ top: 0 });
   enterSection(id);
   if (!weeklyData.length) return;
-  if (id === "dashboard") renderChart();
+  renderSectionChart();
 }
 window.addEventListener("hashchange", showSection);
 
@@ -1150,6 +1692,8 @@ document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
    INIT
 =========================== */
 applyTheme(document.body.classList.contains("dark"));
+if (artistUrl) $("artistsTab").classList.remove("hidden");
+try { localStorage.removeItem("mma-cache-v1"); } catch (e) {}   // 古い形式の保存データを消す
 setupSpotify();
 showSection();
 loadData();
