@@ -51,7 +51,7 @@
   --radius: 18px;
   --shadow: 0 4px 24px rgba(30,60,110,0.08);
   --shadow-hover: 0 8px 30px rgba(30,60,110,0.15);
-  --playlist-h: 352px;                                     /* プレイリストの高さ（PCで横並びのときはグラフも同じ高さ） */
+  --playlist-h: 352px;                                     /* プレイリストの高さ（PCで横並びのときは、左のタイルの高さまで伸びる） */
 }
 body.dark {
   --bg-start: #0f2240;
@@ -236,32 +236,66 @@ button, select, input { font-family: inherit; }
 .stat-block-num.sm { font-size: clamp(20px, 2.6vw, 32px); }
 .unit { font-size: 0.45em; font-weight: 700; margin-left: 4px; }
 .stat-block-sub { font-size: 12px; color: var(--text-muted); }
+.nb { display: inline-block; }                                  /* ひとかたまり：入るかぎり途中では改行しない */
 
 /* ===========================
    CHART / SPOTIFY
-   PC（幅901px以上）はグラフとプレイリストを横並び、それ以下は縦に並ぶ
 =========================== */
 .chart-wrap { position: relative; height: 260px; }
+.chart-caption { font-size: 11px; color: var(--text-muted); margin-top: 8px; }
 .spotify-frame { display: block; width: 100%; height: var(--playlist-h); border: 0; border-radius: 12px; }
-.duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 14px; }
-.duo .card-head { min-height: 22px; }
-@media (min-width: 901px) {
-  .duo.with-playlist { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); }  /* グラフ : プレイリスト の幅の比 */
-  .duo.with-playlist .chart-wrap { height: var(--playlist-h); }
-}
 
 /* ===========================
-   LATEST WEEK
+   HOME：最新の週
+   上の段＝いちばん聴いたアーティスト（左）と分数（右）、下の段＝よく聴いた曲（左）と直近の推移（右）
 =========================== */
-.latest-inner { display: grid; grid-template-columns: auto 1fr 1.3fr; gap: 32px; align-items: start; }
-.latest-time { font-size: 44px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
-.latest-meta { font-size: 12px; color: var(--text-muted); margin-top: 6px; font-family: var(--mono); }
+.hero-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; }
+.hero-lead { min-width: 0; flex: 1 1 320px; }
+.hero-artist { font-size: clamp(30px, 4.4vw, 48px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; overflow-wrap: anywhere; text-wrap: balance; }
+.hero-others { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 8px; font-size: 15px; font-weight: 600; color: var(--text-muted); }
+.hero-others .artist-rank { display: inline-block; width: auto; margin-right: 6px; }
+.hero-num { text-align: right; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 40px; align-items: start; margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--border); }
+.hero-chart { height: 160px; }
+.hero-grid .artist-list { gap: 9px; }
+.hero-grid .artist-row { font-size: 14px; }
+.latest-time { font-size: 40px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
 .delta { display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; font-size: 12px; font-weight: 600; font-family: var(--mono); padding: 3px 10px; border-radius: 99px; animation: fadeUp .5s .6s both; }
 .delta.up,   .yoy.up   { color: var(--green); background: color-mix(in srgb, var(--green) 12%, transparent); }
 .delta.down, .yoy.down { color: var(--red);   background: color-mix(in srgb, var(--red) 12%, transparent); }
 .delta.flat, .yoy.flat { color: var(--text-muted); background: color-mix(in srgb, var(--text-muted) 12%, transparent); }
+.delta.pending, .pending-chip { color: var(--accent-b-ink); background: color-mix(in srgb, var(--accent-b) 16%, transparent); }   /* まだ途中の週 */
+.pending-chip { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; }
 .delta small { font-family: var(--font); font-weight: 500; opacity: .8; }
 .mini-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; color: var(--text-dim); margin-bottom: 8px; }
+
+/* ===========================
+   HOME：各ページへの入口タイル＋プレイリスト
+   PC（幅901px以上）は横並び、それ以下は縦に並ぶ
+=========================== */
+.home-lower { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 14px; }
+.tile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.tile-grid.odd .tile:first-child { grid-column: 1 / -1; }
+.tile { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; text-decoration: none; color: inherit; }
+.tile:hover { transform: translateY(-2px); }
+.tile .stat-block-label { justify-content: space-between; margin-bottom: 0; }
+.tile .arrow { color: var(--accent-a); font-family: var(--font); font-size: 13px; letter-spacing: 0; transition: transform .2s; }
+.tile:hover .arrow { transform: translateX(3px); }
+.tile .stat-block-sub { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; overflow-wrap: anywhere; }
+.tile-more { margin-top: 10px; font-size: 12px; font-weight: 500; line-height: 1.6; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* タイルの小さな棒グラフ（推移のかたちだけを見せる飾り。数字は各ページにある） */
+.spark { display: flex; align-items: flex-end; gap: 3px; height: 34px; margin-bottom: 12px; }
+.spark i { flex: 0 1 12px; min-width: 3px; min-height: 2px; border-radius: 2px 2px 0 0; background: var(--chart-bar-dim); }
+.spark i.on { background: var(--chart-bar); }
+@media (min-width: 901px) {
+  .home-lower.with-playlist { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); }   /* タイル : プレイリスト の幅の比 */
+  .home-lower.with-playlist .tile-grid { grid-auto-rows: 1fr; }                          /* タイル2段とプレイリストの高さをそろえる */
+  .home-lower.with-playlist #spotifyCard { display: flex; flex-direction: column; }
+  .home-lower.with-playlist .spotify-frame { flex: 1 1 var(--playlist-h); min-height: var(--playlist-h); height: auto; }
+  .home-lower:not(.with-playlist) .tile-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .home-lower:not(.with-playlist) .tile-grid.odd .tile:first-child { grid-column: auto; }
+}
 
 .artist-list { display: flex; flex-direction: column; gap: 6px; }
 .artist-row { display: flex; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 500; min-width: 0; }
@@ -314,7 +348,7 @@ button, select, input { font-family: inherit; }
    ARTISTS（アーティスト別の累計）
 =========================== */
 .artist-rows { display: flex; flex-direction: column; gap: 10px; }
-.artist-item { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 10px; padding: 14px 18px; border-radius: 16px; }
+.artist-item { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 10px; padding: 12px 18px; border-radius: 16px; }
 .artist-item-rank { font-family: var(--mono); font-size: 12px; color: var(--text-muted); padding-top: 4px; }
 .artist-item-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .artist-item-name { font-size: 15px; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
@@ -324,12 +358,15 @@ button, select, input { font-family: inherit; }
 .meter span { display: block; height: 100%; min-width: 3px; border-radius: 99px; background: var(--chart-bar); }
 .artist-item-meta { font-family: var(--mono); font-size: 11px; color: var(--text-muted); line-height: 1.7; }
 .artist-item-meta span:not(.sep) { white-space: nowrap; }
-.artist-item-top { font-size: 12px; margin-top: 2px; overflow-wrap: anywhere; }
+.artist-item-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 2px 24px; flex-wrap: wrap; }
+.artist-item-top { font-size: 12px; overflow-wrap: anywhere; }
+.live-tag { margin-left: 6px; vertical-align: 2px; white-space: nowrap; }
 
 /* 検索したアーティストの「今までにこれだけ聴いた」カード */
 .spotlight-name { font-size: clamp(20px, 3vw, 30px); font-weight: 800; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .spotlight-line { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 6px 0 4px; font-size: 14px; color: var(--text-muted); }
 .spotlight-num { font-size: clamp(30px, 5vw, 52px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.spotlight-extra { font-size: 13px; margin-top: 10px; display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; overflow-wrap: anywhere; }
 
 /* 他のページのアーティスト名 → Artistsページへのリンク */
 .artist-link { color: inherit; text-decoration: none; cursor: pointer; }
@@ -380,6 +417,13 @@ button, select, input { font-family: inherit; }
 .ticket-tag.first { color: var(--text-muted); background: color-mix(in srgb, var(--text-muted) 12%, transparent); }
 .ticket-tag.soon  { color: var(--accent-b-ink); background: color-mix(in srgb, var(--accent-b) 16%, transparent); }
 
+/* 複数のアーティストが出た公演（フェスなど）：1枚のチケットに出演者を並べる */
+.act-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.act { display: inline-flex; align-items: baseline; gap: 5px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: color-mix(in srgb, var(--text-muted) 10%, transparent); overflow-wrap: anywhere; }
+.act.again { background: color-mix(in srgb, var(--accent-a) 12%, transparent); }       /* 2回目以降のアーティスト */
+.act small { font-family: var(--mono); font-size: 9px; font-weight: 700; color: var(--accent-a); white-space: nowrap; }
+.live-grid.events { grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); }   /* 公演ごとの表示は幅を広めに */
+
 /* 参戦予定のチケット */
 .ticket.upcoming { border: 1px dashed var(--accent-b); }
 .ticket.upcoming .ticket-stub { background: color-mix(in srgb, var(--accent-b) 12%, transparent); color: var(--text); }
@@ -395,6 +439,7 @@ button, select, input { font-family: inherit; }
 .filter-bar select { cursor: pointer; }
 .search-input { min-width: 0; width: 210px; transition: border-color .2s; }
 .search-input:focus { outline: none; border-color: var(--accent-b); }
+@media (min-width: 681px) { #artistSearch { width: 260px; } }
 .search-input::placeholder { color: var(--text-dim); }
 .count-chip { font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
 
@@ -437,8 +482,7 @@ button, select, input { font-family: inherit; }
    RESPONSIVE
 =========================== */
 @media (max-width: 900px) {
-  .latest-inner { grid-template-columns: 1fr 1fr; gap: 20px; }
-  .latest-inner > :first-child { grid-column: 1 / -1; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .stat-row.three { grid-template-columns: 1fr 1fr; }
   .stat-row.three .stat-block:first-child { grid-column: 1 / -1; }
   .topnav { padding: 0 20px; gap: 10px; }
@@ -464,11 +508,17 @@ button, select, input { font-family: inherit; }
   .tab[aria-current="page"] { background: color-mix(in srgb, var(--accent-a) 14%, transparent); color: var(--text); }
   .tab[aria-current="page"] .tab-icon { transform: translateY(-2px) scale(1.12); }
   .section-header h2 { font-size: 24px; }
-  .stat-row, .stat-row.three { grid-template-columns: 1fr; }
+  .stat-row { grid-template-columns: 1fr; }
+  .stat-row.three { grid-template-columns: 1fr 1fr; gap: 10px; }   /* 1つ目は横いっぱい、残り2つは横並び */
+  .stat-block { padding: 16px 16px 14px; }
+  .stat-block-label { margin-bottom: 8px; }
   .card { padding: 18px; }
-  .latest-inner { grid-template-columns: 1fr; }
-  .latest-time { font-size: 38px; }
+  .hero-num { text-align: left; }
+  .hero-grid { margin-top: 20px; padding-top: 18px; }
+  .latest-time { font-size: 36px; }
   .chart-wrap { height: 210px; }
+  .hero-chart { height: 140px; }
+  .tile-grid { gap: 10px; }
   .ticket { grid-template-columns: 72px 1fr; }
   .ticket-day { font-size: 28px; }
   .ticket-body { padding: 12px 14px; }
@@ -478,6 +528,7 @@ button, select, input { font-family: inherit; }
   .artist-item-min { font-size: 16px; }
   .artist-item-meta .sep { display: none; }
   .artist-item-meta .range { display: block; }                 /* 聴いた期間は次の行に */
+  .artist-item-foot { display: block; }                        /* いちばん聴いた曲も次の行に */
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -529,32 +580,35 @@ button, select, input { font-family: inherit; }
 
   <!-- ===== DASHBOARD ===== -->
   <section id="dashboard">
-    <div class="stat-block anim mb">
-      <div class="stat-block-label">TOTAL LISTENING</div>
-      <div id="totalMinutes" class="stat-block-num grad-text"><span class="skel skel-num"></span></div>
-      <div id="totalDays" class="stat-block-sub">全期間の合計再生時間</div>
-    </div>
-
+    <!-- 最新の週：いちばん聴いたアーティストを主役に、分数・よく聴いた曲・直近の推移をまとめる -->
     <div class="card anim mb">
       <div class="card-head">
         <div class="card-label">
           <span class="eq xs" aria-hidden="true"><span></span><span></span><span></span></span>
           LATEST WEEK
+          <span id="latestRange" class="label-sub"></span>
         </div>
         <a class="more-link" href="#weekly">週ごとの記録 <span class="arrow">→</span></a>
       </div>
       <div id="latestWeek">
-        <span class="skel skel-line" style="width:40%"></span>
+        <span class="skel skel-num"></span>
         <span class="skel skel-line" style="width:70%"></span>
         <span class="skel skel-line" style="width:55%"></span>
       </div>
+      <div class="hero-grid">
+        <div id="latestTracks"><span class="skel skel-line" style="width:70%"></span><span class="skel skel-line" style="width:55%"></span></div>
+        <div>
+          <div class="chart-wrap hero-chart"><canvas id="weeklyChart" aria-label="週ごとの再生時間グラフ" role="img"></canvas></div>
+          <div id="chartLabel" class="chart-caption"></div>
+        </div>
+      </div>
     </div>
 
-    <!-- グラフ＋プレイリスト（PCは横並び / スマホは縦並び） -->
-    <div id="homeDuo" class="duo">
-      <div class="card anim">
-        <div class="card-head"><div class="card-label" id="chartLabel">WEEKLY TREND</div></div>
-        <div class="chart-wrap"><canvas id="weeklyChart" aria-label="週ごとの再生時間グラフ" role="img"></canvas></div>
+    <!-- 各ページへの入口タイル＋プレイリスト（PCは横並び / スマホは縦並び） -->
+    <div id="homeLower" class="home-lower">
+      <div id="homeTiles" class="tile-grid">
+        <span class="skel skel-card" style="height:120px"></span><span class="skel skel-card" style="height:120px"></span>
+        <span class="skel skel-card" style="height:120px"></span><span class="skel skel-card" style="height:120px"></span>
       </div>
 
       <div id="spotifyCard" class="card anim hidden">
@@ -577,10 +631,15 @@ button, select, input { font-family: inherit; }
       </div>
       <div class="filter-bar">
         <span id="weeklyCount" class="count-chip"></span>
-        <select id="weeklyYearFilter" aria-label="年で絞り込み" onchange="weeklyExpanded = false; renderWeekly(); enterSection('weekly')">
+        <select id="weeklyYearFilter" aria-label="年で絞り込み" onchange="weeklyExpanded = false; renderWeekly(); renderWeeklyTrend(); enterSection('weekly')">
           <option value="all">すべての年</option>
         </select>
       </div>
+    </div>
+
+    <div class="card anim mb">
+      <div class="card-head"><div class="card-label" id="weeklyTrendLabel">WEEKLY TREND</div></div>
+      <div class="chart-wrap"><canvas id="weeklyTrend" aria-label="週ごとの再生時間グラフ（全期間）" role="img"></canvas></div>
     </div>
 
     <div id="weeklyList" class="card-grid">
@@ -626,7 +685,7 @@ button, select, input { font-family: inherit; }
 
     <div class="card anim mb">
       <div class="card-head wrap">
-        <div class="card-label">ANNUAL TREND</div>
+        <div class="card-label" id="annualChartLabel">ANNUAL TREND</div>
         <div id="annualLegend" class="chart-legend"></div>
       </div>
       <div class="chart-wrap"><canvas id="annualChart" aria-label="年ごとの再生時間グラフ（サービス別）" role="img"></canvas></div>
@@ -646,12 +705,13 @@ button, select, input { font-family: inherit; }
       </div>
       <div class="filter-bar">
         <span id="artistCount" class="count-chip"></span>
-        <input id="artistSearch" class="search-input" type="search" placeholder="🔍 アーティスト名" aria-label="アーティストを検索" oninput="artistsShown = ARTISTS_SHOW; renderArtists()">
+        <input id="artistSearch" class="search-input" type="search" placeholder="🔍 アーティスト名で検索" aria-label="アーティストを検索" oninput="artistsShown = ARTISTS_SHOW; renderArtists()">
         <select id="artistSort" aria-label="並び順" onchange="artistsShown = ARTISTS_SHOW; renderArtists(); enterSection('artists')">
           <option value="minutes">再生時間が多い順</option>
           <option value="plays">再生回数が多い順</option>
           <option value="last">最近聴いた順</option>
           <option value="first">聴き始めが古い順</option>
+          <option value="lives">ライブで見た回数順</option>
         </select>
       </div>
     </div>
@@ -667,7 +727,7 @@ button, select, input { font-family: inherit; }
       <div class="stat-block anim">
         <div class="stat-block-label">ARTISTS</div>
         <div id="artistTotal" class="stat-block-num sm grad-text">—</div>
-        <div class="stat-block-sub">聴いたことのあるアーティスト</div>
+        <div class="stat-block-sub">これまでに聴いた数</div>
       </div>
       <div class="stat-block anim">
         <div class="stat-block-label">TOTAL TIME</div>
@@ -713,7 +773,7 @@ button, select, input { font-family: inherit; }
       <div class="stat-block anim">
         <div class="stat-block-label" id="liveThisYearLabel">THIS YEAR</div>
         <div id="liveThisYear" class="stat-block-num sm grad-text">—</div>
-        <div class="stat-block-sub">今年の公演数</div>
+        <div id="liveThisYearSub" class="stat-block-sub">今年の公演数</div>
       </div>
     </div>
 
@@ -741,9 +801,9 @@ const monthUrl  = `${BASE}?gid=1766507463&single=true&output=csv`;   // タブ�
 const yearUrl   = `${BASE}?gid=575136021&single=true&output=csv`;    // タブ「Years」
 const liveUrl   = `${BASE}?gid=1117584699&single=true&output=csv`;   // タブ「ライブ履歴」
 
-// アーティスト別の累計（タブ「Artists」）
-// シートにタブを足したら、そのタブを開いたときのURLの「gid=」の数字を "" の中に入れる（空のままだとArtistsページは非表示）
-const ARTISTS_GID = "";
+// アーティスト別の累計（タブ「Artist」）
+// そのタブを開いたときのURLの「gid=」の数字を入れる（"" と空にするとArtistsページは非表示）
+const ARTISTS_GID = "1492778988";
 const artistGid = String(ARTISTS_GID).replace(/\D/g, "");            // 「gid=123」と貼っても数字だけ使う
 const artistUrl = artistGid ? `${BASE}?gid=${artistGid}&single=true&output=csv` : "";
 
@@ -756,7 +816,9 @@ const SERVICE_SLOTS = { spotify: 1, linemusic: 2, soundcloud: 3 };
 const SERVICE_NAMES = { linemusic: "LINE MUSIC" };
 const REST_LABEL    = "その他・内訳なし";
 
-const CHART_WEEKS   = 5;      // ホームのグラフに出す週数
+const LIVE_GROUP    = true;   // Liveで同じ日・同じ公演名をチケット1枚にまとめる（false にすると1組ずつの表示に戻る）
+const CHART_WEEKS   = 8;      // ホームのグラフに出す週数
+const TREND_WEEKS_MAX = 53;   // Weeklyページのグラフに出す週数の上限
 const WEEKLY_SHOW   = 5;      // Weeklyページで最初に出す週数
 const MONTHLY_SHOW  = 6;      // Monthlyページで最初に出す月数
 const ARTISTS_SHOW  = 30;     // Artistsページで最初に出す組数（「もっと見る」で同じ数ずつ増える）
@@ -774,7 +836,7 @@ let yearServices = [];            // Yearsタブのサービス列（parseYear�
 let artistByName = new Map();     // アーティスト名 → 累計データ（他ページからのリンク用）
 let artistByKey  = new Map();     // 表記ゆれをならした名前・別名 → 累計データ
 let artistFailed = false;         // Artistsタブの読み込みに失敗したか
-let chartInst = null, monthChartInst = null, annualChartInst = null;
+let chartInst = null, weeklyTrendInst = null, monthChartInst = null, annualChartInst = null;
 let currentSection = "dashboard";
 let weeklyExpanded = false;
 let monthlyExpanded = false;
@@ -823,6 +885,8 @@ async function hideSplash(quick = false) {
 /* ===========================
    カウントアップ
 =========================== */
+// 「A · B · C」の形に並べる。改行は区切りの位置でだけ起きる
+const dots = list => list.filter(Boolean).map(t => `<span class="nb">${esc(t)}</span>`).join(" · ");
 function setCount(el, value, unit = "") {
   el.dataset.count = value;
   el.dataset.unit = unit;
@@ -890,6 +954,7 @@ function applyData(d) {
   yearlyData  = parseYear(d.y);
   liveData    = parseLive(d.l);
   artistData  = parseArtists(d.a || "");
+  linkLives();
 }
 function showError(msg) {
   $("errorText").textContent = "⚠ " + msg;
@@ -971,7 +1036,10 @@ function parseCSV(text) {
 const num = v => Number(String(v || "").replace(/,/g, "")) || 0;
 // 「-」や「？」だけのセルは未入力として扱う
 const BLANKS = new Set(["-", "－", "ー", "―", "—", "–", "?", "？"]);
-const val = v => { const s = String(v ?? "").trim(); return BLANKS.has(s) ? "" : s; };
+const val = v => { const s = noErr(v); return BLANKS.has(s) ? "" : s; };
+// シート側でエラーになっているセル（#ERROR! など）は空として扱う
+const SHEET_ERRORS = /^#(ERROR!|NAME\?|REF!|VALUE!|N\/A|DIV\/0!|NUM!|NULL!)$/;
+function noErr(v) { const s = String(v ?? "").trim(); return SHEET_ERRORS.test(s) ? "" : s; }
 
 // Weekly / Month 共通の並び：年, 週(月), 分, アーティスト×3, (曲, アーティスト)×3
 // 分もアーティストも曲も入っていない行（「？」だけの行など）は、まだ記録がないものとして出さない
@@ -1048,10 +1116,10 @@ function parseArtists(csv) {
     alias: col("alias", -1)
   };
   const list = rows.slice(1).filter(r => r.some(Boolean)).map(c => ({
-    artist: c[C.artist] || "", minutes: num(c[C.minutes]), plays: num(c[C.plays]), tracks: num(c[C.tracks]),
-    first: c[C.first] || "", last: c[C.last] || "",
-    topTrack: c[C.topTrack] || "", topTrackPlays: num(c[C.topTrackPlays]),
-    alias: C.alias >= 0 ? (c[C.alias] || "") : ""
+    artist: noErr(c[C.artist]), minutes: num(c[C.minutes]), plays: num(c[C.plays]), tracks: num(c[C.tracks]),
+    first: noErr(c[C.first]), last: noErr(c[C.last]),
+    topTrack: noErr(c[C.topTrack]), topTrackPlays: num(c[C.topTrackPlays]),
+    alias: C.alias >= 0 ? noErr(c[C.alias]) : ""
   })).filter(a => a.artist);
 
   list.sort((a, b) => b.minutes - a.minutes || b.plays - a.plays);         // 再生時間の多い順 ＝ 全体の順位
@@ -1121,6 +1189,7 @@ function renderAll(animate = true) {
 // いま開いているページのグラフだけ描く（隠れているcanvasには描けないため）
 function renderSectionChart(animate = true) {
   if (currentSection === "dashboard") renderChart(animate);
+  if (currentSection === "weekly")    renderWeeklyTrend(animate);
   if (currentSection === "monthly")   renderMonthlyChart(animate);
   if (currentSection === "annual")    renderAnnualChart(animate);
 }
@@ -1137,35 +1206,128 @@ function fillYearFilter(id, data) {
 /* ===========================
    DASHBOARD
 =========================== */
-function updateDashboard() {
+// 週の情報：見出しの日付（例 12/14）をその週の初日として、期間と「まだ途中か」を返す
+function weekInfo(w) {
+  const nums = String(w?.week || "").match(/\d+/g) || [];
+  const m = Number(nums[0]), d = Number(nums[1]), y = Number(w?.year);
+  if (!y || !(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) return { start: null, range: "", inProgress: false };
+  const start = new Date(y, m - 1, d), end = new Date(y, m - 1, d + 6);
+  return {
+    start,
+    range: `${m}/${d}〜${end.getMonth() + 1}/${end.getDate()}`,
+    inProgress: TODAY >= start && TODAY <= end            // 今日がその週の中 ＝ まだ集計の途中
+  };
+}
+// 全期間の合計（Yearsタブの合計＋Yearsタブにまだない年のWeeklyの分）
+function totalMinutes() {
   const annualYears = new Set(yearlyData.filter(y => y.minutes > 0).map(y => y.year));
-  const totalMin =
-    yearlyData.reduce((a, b) => a + b.minutes, 0) +
+  return yearlyData.reduce((a, b) => a + b.minutes, 0) +
     weeklyData.filter(w => !annualYears.has(w.year)).reduce((a, b) => a + b.minutes, 0);
-  setCount($("totalMinutes"), totalMin, "分");
-  const days = Math.floor(totalMin / 1440), hours = Math.floor((totalMin % 1440) / 60);
-  $("totalDays").textContent = `約 ${days} 日 ${hours} 時間`;
+}
 
+function updateDashboard() {
+  renderTiles();
   const latest = weeklyData.at(-1), prev = weeklyData.at(-2);
-  if (!latest) { $("latestWeek").innerHTML = `<div class="empty">まだ記録がありません</div>`; return; }
+  if (!latest) {
+    $("latestWeek").innerHTML = `<div class="empty">まだ記録がありません</div>`;
+    $("latestTracks").innerHTML = "";
+    $("latestRange").textContent = "";
+    return;
+  }
+  const info = weekInfo(latest);
+  $("latestRange").textContent = `${latest.year} / ${info.range || latest.week}`;
+
   let deltaHtml = "";
-  if (prev) {
+  if (info.inProgress) {
+    deltaHtml = `<div class="delta pending">集計中 <small>今週はまだ途中</small></div>`;       // 途中の週は先週と比べない
+  } else if (prev) {
     const d = latest.minutes - prev.minutes;
     const cls = d > 0 ? "up" : d < 0 ? "down" : "flat";
     const sign = d > 0 ? "▲" : d < 0 ? "▼" : "±";
-    deltaHtml = `<div class="delta ${cls}">${sign} ${fmt(Math.abs(d))}分 <small>先週比</small></div>`;
+    const before = weekInfo(prev).start;
+    const next = !info.start || !before || Math.round((info.start - before) / (7 * 86400000)) === 1;   // ひとつ前の行が本当に前の週か
+    deltaHtml = `<div class="delta ${cls}">${sign} ${fmt(Math.abs(d))}分 <small>${next ? "先週比" : "前回比"}</small></div>`;
   }
+  const [first, ...others] = latest.tops;
   $("latestWeek").innerHTML = `
-    <div class="latest-inner">
-      <div>
+    <div class="hero-top">
+      <div class="hero-lead">
+        <div class="mini-label">TOP ARTISTS</div>
+        <div class="hero-artist">${first ? artistHtml(first) : "—"}</div>
+        ${others.length ? `<div class="hero-others">${others.map((a, i) =>
+          `<span><span class="artist-rank">#${i + 2}</span>${artistHtml(a)}</span>`).join("")}</div>` : ""}
+      </div>
+      <div class="hero-num">
         <div class="latest-time grad-text" id="latestMinutes"></div>
-        <div class="latest-meta">${esc(latest.year)} / ${esc(latest.week)}</div>
         ${deltaHtml}
       </div>
-      <div><div class="mini-label">TOP ARTISTS</div>${artistListHtml(latest.tops)}</div>
-      <div><div class="mini-label">REPEAT TRACKS 🔁</div>${trackListHtml(latest.repeats)}</div>
     </div>`;
+  $("latestTracks").innerHTML = `<div class="mini-label">REPEAT TRACKS 🔁</div>${trackListHtml(latest.repeats)}`;
   setCount($("latestMinutes"), latest.minutes, "分");
+}
+
+// タイルの小さな棒グラフ。mark 番目の棒だけ濃くする
+function sparkHtml(values, mark = values.length - 1) {
+  const max = Math.max(0, ...values);
+  if (!max || values.length < 2) return "";
+  return `<div class="spark" aria-hidden="true">${values.map((v, i) =>
+    `<i class="${i === mark ? "on" : ""}" style="height:${(v / max * 100).toFixed(1)}%"></i>`).join("")}</div>`;
+}
+// Homeのタイル：最新の月・年・ライブ・アーティストの要約。押すとそのページへ
+function renderTiles() {
+  const tiles = [];
+  const num = (value, unit) => `<div class="stat-block-num sm grad-text" data-count="${value}" data-unit="${unit}">${fmt(value)}<span class="unit">${unit}</span></div>`;
+  const names = list => esc(list.slice(0, 3).join(" · "));
+
+  const m = monthlyData.at(-1);
+  if (m) {
+    const before = monthlyData.find(p => p.m && m.m && p.year * 12 + p.m === m.year * 12 + m.m - 1);   // ひとつ前の月
+    tiles.push({ href: "#monthly", label: "MONTHLY", body: num(m.minutes, "分"), spark: sparkHtml(monthlyData.slice(-12).map(p => p.minutes)),
+      sub: `${esc(m.year)}年${esc(m.month)} ${pctHtml(m.minutes, before?.minutes, "前月比")}`, more: names(m.tops) });
+  }
+  const y = yearlyData.at(-1);
+  if (y) {
+    const before = yearlyData.find(p => Number(p.year) === Number(y.year) - 1);
+    tiles.push({ href: "#annual", label: "ANNUAL", body: num(y.minutes, "分"), spark: sparkHtml(yearlyData.map(p => p.minutes)),
+      sub: `${esc(y.year)}年 ${pctHtml(y.minutes, before?.minutes, "前年比")}`, more: names(y.artists) });
+  }
+  if (liveData.length) {
+    const next = liveData.filter(l => l.upcoming).sort((a, b) => a.diff - b.diff)[0];
+    const past = liveData.filter(l => !l.upcoming);
+    const what = l => esc(l.live || l.artist);
+    // 年ごとの公演数（最初の年から今年まで。ライブのなかった年は0）
+    const years = past.map(l => Number(l.year)).filter(Boolean);
+    const from = Math.min(...years), to = Math.max(Number(THIS_YEAR), ...years);
+    const perYear = years.length && to - from < 40 ? Array.from({ length: to - from + 1 }, (_, i) => showCount(past.filter(l => Number(l.year) === from + i))) : [];
+    const spark = sparkHtml(perYear, Number(THIS_YEAR) - from);
+    if (next) {
+      tiles.push({ href: "#live", label: "NEXT LIVE", spark,
+        body: `<div class="stat-block-num sm grad-text">${next.diff === 0 ? "本日!" : `あと${next.diff}<span class="unit">日</span>`}</div>`,
+        sub: `${esc(next.year)}/${esc(next.date)}`, more: what(next) });
+    } else {
+      const mine = past.filter(l => l.year === THIS_YEAR);
+      const rows = mine.length ? mine : past;
+      const last = past.reduce((a, b) => (b.dateObj || 0) >= (a?.dateObj || 0) ? b : a, null);          // いちばん最近のライブ
+      tiles.push({ href: "#live", label: mine.length ? `LIVE ${THIS_YEAR}` : "LIVE", body: num(showCount(rows), "公演"), spark,
+        sub: LIVE_GROUP ? `のべ${rows.length}組` : "", more: last ? `最近 ${esc(last.date)} ${what(last)}` : "" });
+    }
+  }
+  if (artistData.length) {
+    const top = artistData[0];
+    tiles.push({ href: "#artists", label: "ARTISTS", body: num(artistData.length, "組"), spark: sparkHtml(artistData.slice(0, 12).map(a => a.minutes), 0),
+      sub: "これまでに聴いた数", more: `1位 ${esc(top.artist)} · <span class="nb">${fmtDur(top.minutes)}</span>` });
+  }
+  $("homeTiles").classList.toggle("odd", tiles.length % 2 === 1);
+  $("homeTiles").innerHTML = tiles.map(t => `
+    <a class="stat-block tile anim" href="${t.href}">
+      <div class="stat-block-label">${t.label}<span class="arrow" aria-hidden="true">→</span></div>
+      <div>
+        ${t.spark || ""}
+        ${t.body}
+        <div class="stat-block-sub">${t.sub}</div>
+        ${t.more ? `<div class="tile-more">${t.more}</div>` : ""}
+      </div>
+    </a>`).join("");
 }
 
 // アーティスト名。Artistsタブに同じ名前があれば、累計ページへのリンクにする
@@ -1190,7 +1352,8 @@ function pctHtml(cur, prev, title) {
   const pct = Math.round((cur - prev) / prev * 100);
   const cls = pct > 0 ? "up" : pct < 0 ? "down" : "flat";
   const sign = pct > 0 ? "▲" : pct < 0 ? "▼" : "±";
-  return `<span class="yoy ${cls}" title="${title}">${sign} ${Math.abs(pct)}%</span>`;
+  const text = pct >= 1000 ? `約${fmt(Math.round(cur / prev))}倍` : `${Math.abs(pct)}%`;      // 10倍を超える伸びは「◯倍」で出す
+  return `<span class="yoy ${cls}" title="${title}">${sign} ${text}</span>`;
 }
 
 /* ===========================
@@ -1202,7 +1365,7 @@ function setupSpotify() {
   $("spotifyFrame").src = `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator`;
   $("spotifyOpen").href = SPOTIFY_URL;
   $("spotifyCard").classList.remove("hidden");
-  $("homeDuo").classList.add("with-playlist");   // プレイリストがあるときだけ横並びにする
+  $("homeLower").classList.add("with-playlist");   // プレイリストがあるときだけ横並びにする
 }
 
 /* ===========================
@@ -1220,7 +1383,7 @@ function renderWeekly() {
   $("weeklyCount").textContent = canLimit && !weeklyExpanded ? `直近${data.length}週 / 全${total}週` : `${total}週`;
 
   $("weeklyList").innerHTML = data.length
-    ? data.map(w => periodCardHtml(w, w.week, w === latest, w === best, "REPEAT TRACKS")).join("")
+    ? data.map(w => periodCardHtml(w, w.week, w === latest, w === best, "REPEAT TRACKS", false, weekInfo(w).inProgress)).join("")
     : `<div class="empty">この年の記録はありません</div>`;
 
   $("weeklyMore").innerHTML = !canLimit ? "" : weeklyExpanded
@@ -1234,14 +1397,15 @@ function toggleWeekly() {
 }
 
 // 週・月のカード（Weekly / Monthly 共通）
-function periodCardHtml(p, title, isLatest, isBest, trackLabel, showHours) {
+function periodCardHtml(p, title, isLatest, isBest, trackLabel, showHours, pending) {
   const nowBadge  = `<span class="badge"><span class="eq xs"><span></span><span></span><span></span></span>LATEST</span>`;
   const bestBadge = `<span class="badge best">🔥 BEST</span>`;
   const hours = showHours && p.minutes >= 60 ? ` <span class="sub-time">· ${fmtDur(p.minutes)}</span>` : "";
+  const chip = pending ? ` <span class="pending-chip">集計中</span>` : "";                     // まだ途中の週
   return `
     <article class="data-card anim ${isLatest ? "is-latest" : ""}">
       <div class="data-card-title"><span class="yr">${esc(p.year)}</span>${esc(title)}${isLatest ? nowBadge : ""}${isBest ? bestBadge : ""}</div>
-      <div class="data-card-time">⏱ ${fmt(p.minutes)} 分${hours}</div>
+      <div class="data-card-time">⏱ ${fmt(p.minutes)} 分${hours}${chip}</div>
       <hr class="data-card-divider">
       <div class="mini-label">TOP ARTISTS</div>
       ${artistListHtml(p.tops)}
@@ -1358,6 +1522,11 @@ function renderAnnualChart(animate = true) {
   $("annualLegend").innerHTML = stacked
     ? sets.map(s => `<span><i class="svc-dot" style="background:var(${s.css})"></i>${esc(s.label)}</span>`).join("") : "";
 
+  const total = totalMinutes();
+  const span = yearlyData.length > 1 ? `${esc(yearlyData[0].year)}〜${esc(yearlyData.at(-1).year)}年` : `${esc(yearlyData[0].year)}年`;
+  $("annualChartLabel").innerHTML =
+    `ANNUAL TREND<span class="label-sub">${span} · 合計 ${fmt(total)}分（約${fmt(Math.floor(total / 1440))}日）</span>`;
+
   const gridColor = cssVar("--chart-grid");
   const textColor = cssVar("--text-muted");
   const gapColor  = cssVar("--card-solid");
@@ -1403,8 +1572,20 @@ const ARTIST_SORTS = {
   minutes: (a, b) => a.rank - b.rank,
   plays:   (a, b) => b.plays - a.plays || a.rank - b.rank,
   last:    (a, b) => b.lastNum - a.lastNum || a.rank - b.rank,
-  first:   (a, b) => (a.firstNum || Infinity) - (b.firstNum || Infinity) || a.rank - b.rank
+  first:   (a, b) => (a.firstNum || Infinity) - (b.firstNum || Infinity) || a.rank - b.rank,
+  lives:   (a, b) => b.lives - a.lives || a.rank - b.rank
 };
+
+// ライブ履歴とアーティスト別の累計をつなぐ：そのアーティストをライブで見た回数と、いちばん最近の公演
+function linkLives() {
+  artistData.forEach(a => { a.lives = 0; a.lastLive = null; });
+  liveData.filter(l => !l.upcoming).forEach(l => {
+    const a = findArtist(l.artist);
+    if (!a) return;
+    a.lives++;
+    if (!a.lastLive || (l.dateObj || 0) >= (a.lastLive.dateObj || 0)) a.lastLive = l;        // いちばん最近の公演
+  });
+}
 
 function renderArtistStats() {
   if (!artistData.length) return;
@@ -1414,7 +1595,7 @@ function renderArtistStats() {
   const firsts = artistData.filter(a => a.firstNum).sort((a, b) => a.firstNum - b.firstNum);
   const lasts  = artistData.filter(a => a.lastNum).sort((a, b) => b.lastNum - a.lastNum);
   $("artistTopName").textContent = top.artist;
-  $("artistTopSub").textContent  = `${fmt(top.minutes)}分（${fmtDur(top.minutes)}）· ${fmt(top.plays)}回`;
+  $("artistTopSub").innerHTML  = dots([`${fmt(top.minutes)}分（${fmtDur(top.minutes)}）`, `${fmt(top.plays)}回`]);
   setCount($("artistTotal"), artistData.length, "組");
   setCount($("artistMinutes"), totalMin, "分");
   const period = firsts.length && lasts.length ? `${firsts[0].first} 〜 ${lasts[0].last}` : "";
@@ -1424,7 +1605,7 @@ function renderArtistStats() {
 // 1組ぶんの行
 function artistItemHtml(a) {
   const max = artistData[0]?.minutes || 1;
-  const facts = [fmtDur(a.minutes), a.plays ? `${fmt(a.plays)}回` : "", a.tracks ? `${fmt(a.tracks)}曲` : ""]
+  const facts = [a.minutes >= 60 ? fmtDur(a.minutes) : "", a.plays ? `${fmt(a.plays)}回` : "", a.tracks ? `${fmt(a.tracks)}曲` : ""]
     .filter(Boolean).map(t => `<span>${esc(t)}</span>`).join(" · ");
   const range = a.first && a.last ? (a.first === a.last ? a.first : `${a.first} → ${a.last}`) : "";   // 聴いた期間
   const meta = facts + (range ? `<span class="sep"> · </span><span class="range">${esc(range)}</span>` : "");
@@ -1433,12 +1614,14 @@ function artistItemHtml(a) {
       <div class="artist-item-rank">#${a.rank}</div>
       <div>
         <div class="artist-item-head">
-          <span class="artist-item-name">${esc(a.artist)}</span>
+          <span class="artist-item-name">${esc(a.artist)}${a.lives ? ` <span class="ticket-tag live-tag">ライブ ${a.lives}回</span>` : ""}</span>
           <span class="artist-item-min">${fmt(a.minutes)}<span class="unit">分</span></span>
         </div>
         <div class="meter"><span style="width:${(a.minutes / max * 100).toFixed(2)}%"></span></div>
-        <div class="artist-item-meta">${meta}</div>
-        ${a.topTrack ? `<div class="artist-item-top">♪ ${esc(a.topTrack)}${a.topTrackPlays ? ` <span class="track-artist">${fmt(a.topTrackPlays)}回</span>` : ""}</div>` : ""}
+        <div class="artist-item-foot">
+          <div class="artist-item-meta">${meta}</div>
+          ${a.topTrack ? `<div class="artist-item-top">♪ ${esc(a.topTrack)}${a.topTrackPlays ? ` <span class="track-artist">${fmt(a.topTrackPlays)}回</span>` : ""}</div>` : ""}
+        </div>
       </div>
     </article>`;
 }
@@ -1450,9 +1633,11 @@ function spotlightHtml(a) {
     <div class="card anim mb">
       <div class="card-label" style="margin-bottom:10px">🎧 ALL TIME</div>
       <div class="spotlight-name">${esc(a.artist)}</div>
-      <div class="spotlight-line">今までに <span class="spotlight-num grad-text">${fmt(a.minutes)}<span class="unit">分</span></span> 聴いています<span>（${fmtDur(a.minutes)}）</span></div>
+      <div class="spotlight-line">今までに <span class="spotlight-num grad-text">${fmt(a.minutes)}<span class="unit">分</span></span> 聴いています${a.minutes >= 60 ? `<span>（${fmtDur(a.minutes)}）</span>` : ""}</div>
       <div class="stat-block-sub">${esc(meta)}</div>
-      ${a.topTrack ? `<div class="artist-item-top" style="margin-top:10px">♪ いちばん聴いた曲：${esc(a.topTrack)}${a.topTrackPlays ? ` <span class="track-artist">${fmt(a.topTrackPlays)}回</span>` : ""}</div>` : ""}
+      ${a.topTrack ? `<div class="spotlight-extra">♪ いちばん聴いた曲：${esc(a.topTrack)}${a.topTrackPlays ? ` <span class="track-artist">${fmt(a.topTrackPlays)}回</span>` : ""}</div>` : ""}
+      ${a.lives ? `<div class="spotlight-extra">🎫 ライブで ${a.lives}回 見ています<span class="track-artist">（最近 ${esc(a.lastLive.year)}/${esc(a.lastLive.date)} ${esc(a.lastLive.live)}）</span>
+        <a class="more-link" href="#live" data-live="${esc(a.lastLive.artist)}">ライブの記録 <span class="arrow">→</span></a></div>` : ""}
     </div>`;
 }
 
@@ -1496,55 +1681,77 @@ function openArtist(name) {
   else location.hash = "#artists";
 }
 document.addEventListener("click", e => {
-  const link = e.target.closest?.(".artist-link");
+  const link = e.target.closest?.(".artist-link, [data-live]");
   if (!link) return;
   e.preventDefault();
-  openArtist(link.dataset.artist);
+  if (link.dataset.live) openLive(link.dataset.live);
+  else openArtist(link.dataset.artist);
 });
 
 /* ===========================
    LIVE
 =========================== */
+// 同じ年・同じ日・同じ公演名の行を、1つの公演としてまとめる（行の順番はそのまま）
+function liveEvents(rows) {
+  const map = new Map();
+  rows.forEach(l => {
+    const key = `${l.year}|${l.date}|${l.live || "@" + l.artist}`;
+    if (!map.has(key)) map.set(key, { ...l, acts: [] });
+    map.get(key).acts.push(l);
+  });
+  return [...map.values()];
+}
+// 公演の数え方：LIVE_GROUP が true なら公演ごと、false なら行（1組）ごと
+function showCount(rows) {
+  return LIVE_GROUP ? liveEvents(rows).length : rows.length;
+}
+
 function renderLiveStats() {
   const past = liveData.filter(l => !l.upcoming);   // 参戦予定は集計に含めない
-  const upcomingNum = liveData.length - past.length;
+  const upcoming = liveData.filter(l => l.upcoming);
   const counts = {};
   past.forEach(l => { if (l.artist) counts[l.artist] = (counts[l.artist] || 0) + 1; });
   const max = Math.max(0, ...Object.values(counts));
   const bests = Object.keys(counts).filter(k => counts[k] === max);
   $("mostSeenArtist").textContent = max ? bests.join(" / ") : "—";
   $("mostSeenCount").textContent  = max ? `${max}回 参戦` : "まだ記録がありません";
-  setCount($("liveTotal"), past.length, "公演");
+  setCount($("liveTotal"), showCount(past), "公演");
   const artistNum = Object.keys(counts).length;
   const parts = [];
-  if (artistNum) parts.push(`${artistNum}組のアーティスト`);
-  if (upcomingNum) parts.push(`予定 ${upcomingNum}公演`);
-  $("liveTotalSub").textContent = parts.length ? parts.join(" · ") : "通算公演数";
+  if (LIVE_GROUP && past.length) parts.push(`のべ${past.length}組`);
+  if (artistNum) parts.push(LIVE_GROUP ? `${artistNum}アーティスト` : `${artistNum}組のアーティスト`);
+  if (upcoming.length) parts.push(`予定 ${showCount(upcoming)}公演`);
+  $("liveTotalSub").innerHTML = parts.length ? dots(parts) : "通算公演数";
   $("liveThisYearLabel").textContent = `${THIS_YEAR} SHOWS`;
-  setCount($("liveThisYear"), past.filter(l => l.year === THIS_YEAR).length, "公演");
+  const mine = past.filter(l => l.year === THIS_YEAR);
+  setCount($("liveThisYear"), showCount(mine), "公演");
+  $("liveThisYearSub").innerHTML = dots(["今年の公演数", LIVE_GROUP && mine.length ? `のべ${mine.length}組` : ""]);
 }
 
-function ticketHtml(l) {
-  let stub;
+// チケットの半券（日付の部分）
+function stubHtml(l) {
   if (l.md) {
     const wd = l.dateObj ? WDAYS[l.dateObj.getDay()] : "";
-    stub = `
+    return `
       <div class="ticket-month">${MONTHS[l.md.m - 1]}</div>
       <div class="ticket-day">${l.md.d}</div>
       <div class="ticket-sub">${esc(l.year)}${wd ? " · " + wd : ""}</div>`;
-  } else {
-    stub = `
+  }
+  return `
       <div class="ticket-sub">${esc(l.year)}</div>
       <div class="ticket-raw">${esc(l.date) || "—"}</div>`;
-  }
-  const tags = [];
-  if (l.upcoming) tags.push(`<span class="ticket-tag soon">${l.diff === 0 ? "本日!" : `あと${l.diff}日`}</span>`);
+}
+const soonTag = l => l.upcoming ? `<span class="ticket-tag soon">${l.diff === 0 ? "本日!" : `あと${l.diff}日`}</span>` : "";
+
+// 1組ぶんのチケット
+function ticketHtml(l) {
+  const tags = [soonTag(l)].filter(Boolean);
   if (l.artist) tags.push(l.nth > 1
     ? `<span class="ticket-tag">${l.nth}回目</span>`
     : `<span class="ticket-tag first">初参戦</span>`);
   return `
     <article class="ticket anim ${l.upcoming ? "upcoming" : ""}">
-      <div class="ticket-stub">${stub}</div>
+      <div class="ticket-stub">${stubHtml(l)}</div>
       <div class="ticket-body">
         <div class="ticket-artist">${l.artist ? artistHtml(l.artist) : "—"}</div>
         ${l.live ? `<div class="ticket-name">${esc(l.live)}</div>` : ""}
@@ -1552,41 +1759,89 @@ function ticketHtml(l) {
       </div>
     </article>`;
 }
+// 複数のアーティストが出た公演（フェスなど）のチケット：公演名を見出しに、出演者を並べる
+function eventTicketHtml(ev) {
+  return `
+    <article class="ticket fes anim ${ev.upcoming ? "upcoming" : ""}">
+      <div class="ticket-stub">${stubHtml(ev)}</div>
+      <div class="ticket-body">
+        <div class="ticket-artist">${esc(ev.live) || "—"}</div>
+        <div class="ticket-meta">${soonTag(ev)}<span class="ticket-tag first">${ev.acts.length}組</span></div>
+        <div class="act-list">${ev.acts.map(a =>
+          `<span class="act ${a.nth > 1 ? "again" : ""}">${artistHtml(a.artist)}${a.nth > 1 ? `<small>${a.nth}回目</small>` : ""}</span>`).join("")}</div>
+      </div>
+    </article>`;
+}
 
 function renderLive() {
   const year = $("liveYearFilter").value;
-  const q = $("liveSearch").value.trim().toLowerCase();
-  const data = [...liveData].reverse().filter(l =>
-    (year === "all" || l.year === year) &&
-    (!q || l.artist.toLowerCase().includes(q) || l.live.toLowerCase().includes(q)));
-  $("liveCount").textContent = `${data.length}公演`;
-  if (!data.length) {
-    $("liveList").innerHTML = `<div class="empty">${q ? "該当するライブがありません" : "この年のライブ記録はありません"}</div>`;
+  const raw = $("liveSearch").value.trim();
+  const q = normName(raw);
+  const rows = liveData.filter(l => year === "all" || l.year === year);        // 古い順
+  // 並べるもの：ふだんは公演ごと。検索中は、公演名が当てはまればその公演をまるごと、
+  // アーティスト名だけ当てはまればその1組だけを出す（そのアーティストをいつ見たかが並ぶように）
+  const one = l => ({ ...l, acts: [l] });
+  const items = LIVE_GROUP
+    ? liveEvents(rows).flatMap(ev => !q || normName(ev.live).includes(q) ? [ev] : ev.acts.filter(a => normName(a.artist).includes(q)).map(one))
+    : rows.filter(l => !q || normName(l.artist).includes(q) || normName(l.live).includes(q)).map(one);
+  items.reverse();                                                             // 新しい順に並べる
+  const countText = list => {
+    if (q) return `${list.length}件`;
+    return LIVE_GROUP ? `${list.length}公演 · のべ${list.reduce((n, it) => n + it.acts.length, 0)}組` : `${list.length}公演`;
+  };
+  $("liveCount").textContent = countText(items);
+  if (!items.length) {
+    $("liveList").innerHTML = `<div class="empty">${q ? `「${esc(raw)}」に当てはまるライブはありません` : "この年のライブ記録はありません"}</div>`;
     return;
   }
 
   let html = "", lastYear = null;
-  data.forEach(l => {
-    if (year === "all" && l.year !== lastYear) {
-      html += `<div class="year-divider anim">${esc(l.year)} · ${data.filter(x => x.year === l.year).length}公演</div>`;
-      lastYear = l.year;
+  items.forEach(it => {
+    if (year === "all" && it.year !== lastYear) {
+      html += `<div class="year-divider anim">${esc(it.year)} · ${countText(items.filter(x => x.year === it.year)).replace("のべ", "")}</div>`;
+      lastYear = it.year;
     }
-    html += ticketHtml(l);
+    html += it.acts.length > 1 ? eventTicketHtml(it) : ticketHtml(it.acts[0]);
   });
-  $("liveList").innerHTML = `<div class="live-grid">${html}</div>`;
+  const wide = items.some(it => it.acts.length > 1);                          // 出演者の多いチケットがあるときは幅を広めに
+  $("liveList").innerHTML = `<div class="live-grid ${wide ? "events" : ""}">${html}</div>`;
+}
+// Artistsページの「ライブの記録を見る」を押したとき：そのアーティストで検索した状態でLiveページを開く
+function openLive(name) {
+  $("liveSearch").value = name;
+  $("liveYearFilter").value = "all";
+  renderLive();
+  location.hash = "#live";
 }
 
 /* ===========================
    CHART（棒グラフ＋平均ライン）
    色はCSSの変数（--chart-bar など）から読む
 =========================== */
-function barChart(canvas, labels, values, titles, avg, animate, mark) {
+// 斜めのしま模様（まだ途中の週の棒に使う）
+function stripes(color) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 8;
+  const g = c.getContext("2d");
+  g.strokeStyle = color; g.lineWidth = 2;
+  g.beginPath();
+  g.moveTo(-2, 10); g.lineTo(10, -2);
+  g.moveTo(-2, 2);  g.lineTo(2, -2);
+  g.moveTo(6, 10);  g.lineTo(10, 6);
+  g.stroke();
+  return g.createPattern(c, "repeat");
+}
+// opt.pending ＝ まだ途中の棒の番号（しま模様で描く） / opt.compact ＝ 小さい枠用に目盛りを減らす
+function barChart(canvas, labels, values, titles, avg, animate, mark, opt = {}) {
   const gridColor = cssVar("--chart-grid");
   const textColor = cssVar("--text-muted");
   const barColor  = cssVar("--chart-bar");
   const barDim    = cssVar("--chart-bar-dim");
   const markColor = cssVar("--accent-b");
+  const pendColor = stripes(barColor);
   const last = mark ?? values.length - 1;                     // 濃い色にする棒（指定がなければ右端）
+  const pending = opt.pending ?? -1;
+  const step = Math.min(60, 600 / Math.max(1, values.length));   // 棒が多いときは出てくる間隔を詰める
 
   return new Chart(canvas, {
     type: "bar",
@@ -1595,7 +1850,8 @@ function barChart(canvas, labels, values, titles, avg, animate, mark) {
       datasets: [
         {
           data: values,
-          backgroundColor: values.map((_, i) => i === last ? barColor : barDim),
+          backgroundColor: values.map((_, i) => i === pending ? pendColor : i === last ? barColor : barDim),
+          borderColor: barColor, borderWidth: values.map((_, i) => i === pending ? 1.5 : 0),
           hoverBackgroundColor: markColor,
           borderRadius: 8, borderSkipped: false, maxBarThickness: 56, order: 1
         },
@@ -1612,7 +1868,7 @@ function barChart(canvas, labels, values, titles, avg, animate, mark) {
       interaction: { mode: "index", intersect: false },
       animation: REDUCED || !animate ? false : {
         duration: 900, easing: "easeOutQuart",
-        delay: ctx => ctx.type === "data" && ctx.mode === "default" ? ctx.dataIndex * 60 : 0
+        delay: ctx => ctx.type === "data" && ctx.mode === "default" ? ctx.dataIndex * step : 0
       },
       plugins: {
         legend: { display: false },
@@ -1621,8 +1877,10 @@ function barChart(canvas, labels, values, titles, avg, animate, mark) {
           filter: item => item.datasetIndex === 0,
           callbacks: {
             title: items => titles[items[0].dataIndex],
-            label: c => `${fmt(c.parsed.y)} 分`,
+            label: c => c.raw == null ? "記録なし" : `${fmt(c.parsed.y)} 分`,
             afterLabel: c => {
+              if (c.raw == null) return "";                                  // 記録のない週・月
+              if (c.dataIndex === pending) return "今週はまだ途中";          // 途中の週は平均と比べない
               const d = c.parsed.y - avg;
               return `平均比 ${d >= 0 ? "+" : "−"}${fmt(Math.abs(d))} 分`;
             }
@@ -1632,20 +1890,67 @@ function barChart(canvas, labels, values, titles, avg, animate, mark) {
       scales: {
         x: { grid: { display: false }, ticks: { color: textColor, maxRotation: 0, autoSkip: true, font: { family: "'Space Mono'", size: 10 } } },
         y: { beginAtZero: true, grid: { color: gridColor }, border: { display: false },
-             ticks: { color: textColor, font: { family: "'Space Mono'", size: 10 }, callback: v => fmt(v) } }
+             ticks: { color: textColor, maxTicksLimit: opt.compact ? 4 : 11, font: { family: "'Space Mono'", size: 10 }, callback: v => fmt(v) } }
       }
     }
   });
 }
 
+// 週のグラフ用のデータ。まだ途中の週（今週）は平均から外し、濃い色は「確定している最新の週」に付ける
+function weekSeries(list) {
+  const pending = list.length && weekInfo(list.at(-1)).inProgress ? list.length - 1 : -1;
+  const done = list.filter((_, i) => i !== pending);
+  const base = done.length ? done : list;
+  return {
+    pending,
+    avg: Math.round(base.reduce((a, b) => a + b.minutes, 0) / base.length),
+    mark: pending > 0 ? pending - 1 : list.length - 1,
+    labels: list.map(w => w.week),
+    values: list.map(w => w.minutes),
+    titles: list.map((w, i) => `${w.year} / ${w.week}${i === pending ? "（集計中）" : ""}`)
+  };
+}
+// Homeのグラフ：直近 CHART_WEEKS 週
 function renderChart(animate = true) {
   if (typeof Chart === "undefined" || !weeklyData.length) return;
   const recent = weeklyData.slice(-CHART_WEEKS);
-  const avg = Math.round(recent.reduce((a, b) => a + b.minutes, 0) / recent.length);
-  $("chartLabel").innerHTML = `WEEKLY TREND<span class="label-sub">直近${recent.length}週 · 平均 ${fmt(avg)}分</span>`;
+  const d = weekSeries(recent);
+  $("chartLabel").textContent = `直近${recent.length}週 · 平均 ${fmt(d.avg)}分${d.pending >= 0 ? "（集計中の今週を除く）" : ""}`;
   if (chartInst) chartInst.destroy();
-  chartInst = barChart($("weeklyChart"), recent.map(w => w.week), recent.map(w => w.minutes),
-    recent.map(w => `${w.year} / ${w.week}`), avg, animate);
+  chartInst = barChart($("weeklyChart"), d.labels, d.values, d.titles, d.avg, animate, d.mark, { pending: d.pending, compact: true });
+}
+// Weeklyページのグラフ：選んだ年（「すべての年」なら全期間）の週の推移。多すぎるときは直近 TREND_WEEKS_MAX 週
+// 週の日付が読めるときは、記録のない週をあけて並べる（間が抜けている時期が分かるように）
+function renderWeeklyTrend(animate = true) {
+  if (typeof Chart === "undefined") return;
+  if (weeklyTrendInst) { weeklyTrendInst.destroy(); weeklyTrendInst = null; }
+  const year = $("weeklyYearFilter").value;
+  let list = weeklyData.filter(w => year === "all" || w.year === year);
+  const all = list.length;
+  if (!all) { $("weeklyTrendLabel").textContent = "WEEKLY TREND"; return; }
+  if (all > TREND_WEEKS_MAX) list = list.slice(-TREND_WEEKS_MAX);
+  const d = weekSeries(list);
+
+  const starts = list.map(w => weekInfo(w).start);
+  const WEEK = 7 * 86400000;
+  const slot = t => Math.round((t - starts[0]) / WEEK);
+  const dated = starts.every((t, i) => t && (i === 0 || slot(t) > slot(starts[i - 1])));
+  const size = dated ? slot(starts.at(-1)) + 1 : list.length;
+  if (dated && size > list.length && size <= TREND_WEEKS_MAX * 2) {
+    const labels = Array(size).fill(""), values = Array(size).fill(null), titles = Array(size).fill("");
+    list.forEach((w, i) => { const k = slot(starts[i]); labels[k] = d.labels[i]; values[k] = d.values[i]; titles[k] = d.titles[i]; });
+    for (let k = 0; k < size; k++) if (!labels[k]) {              // 記録のない週にも日付の目盛りを付ける
+      const t = new Date(starts[0].getTime() + k * WEEK + 3600000);
+      labels[k] = `${t.getMonth() + 1}/${t.getDate()}`;
+      titles[k] = `${t.getFullYear()} / ${labels[k]}`;
+    }
+    Object.assign(d, { labels, values, titles,
+      mark: d.mark >= 0 ? slot(starts[d.mark]) : -1, pending: d.pending >= 0 ? slot(starts[d.pending]) : -1 });
+  }
+
+  const scope = list.length < all ? `直近${list.length}週` : year === "all" ? `全${all}週` : `${esc(year)}年 · ${all}週`;
+  $("weeklyTrendLabel").innerHTML = `WEEKLY TREND<span class="label-sub">${scope} · 平均 ${fmt(d.avg)}分</span>`;
+  weeklyTrendInst = barChart($("weeklyTrend"), d.labels, d.values, d.titles, d.avg, animate, d.mark, { pending: d.pending });
 }
 
 /* ===========================
