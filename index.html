@@ -5,83 +5,156 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>My Music Archive</title>
 <meta name="description" content="自分の音楽の聴き方・ライブ参戦の記録">
-<meta name="theme-color" content="#f3f6fb" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b111b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbf5f2">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 /* ===========================
    ROOT & THEME
-   色を変えるときは :root（ライト）と body.dark（ダーク）の2か所だけ直せばOK
+   配色は4種類（sunset / aqua / neon / mint）× ライト・ダーク。
+   色を直すときは、下の「配色」の中から直したい配色のブロック（ライトとダークの2つ）だけ直せばOK。
+   配色を足すときは、ブロックを2つコピーして名前を変え、スクリプトの COLORS にも1行足す
 =========================== */
 :root {
-  --bg-start: #dde8fa;
-  --bg-mid:   #f3f6fb;
-  --bg-end:   #dcf0f3;
-  --surface:  rgba(255,255,255,0.82);
-  --surface-solid: #f3f6fb;
-  --nav-bg:   rgba(243,246,251,0.82);
-  --border:   rgba(96,125,165,0.28);
-  --text:     #0f1b2d;
-  --text-muted: #55657c;
-  --text-dim:   #7888a0;
-  --accent-a: #1d63d8;                                     /* メイン（青） */
-  --accent-b: #d97706;                                     /* サブ（アンバー）：参戦予定・平均ライン・フォーカス */
-  --accent-b-ink: #b45309;                                 /* サブ色の文字用 */
-  --grad:     linear-gradient(120deg, #1b5fd9, #2a8fe8);   /* 塗り：タブ・バッジ・チケットの半券 */
-  --grad-ink: linear-gradient(120deg, #1857cf, #2a8fe8);   /* グラデ文字：数字・見出し */
-  --on-grad:  #ffffff;                                     /* 塗りの上の文字 */
-  --green: #059669;
+  --font: 'Inter', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --display: 'Barlow Condensed', 'Inter', 'Hiragino Sans', 'Noto Sans JP', sans-serif;   /* 数字・ラベル・見出し用の細身の書体 */
+  --radius: 18px;
+  --playlist-h: 440px;                                     /* プレイリストの高さ（PCで横並びのときは、左のタイルの高さまで伸びる） */
+}
+/* どの配色でも共通（ライト） */
+body {
+  --on-grad: #ffffff;                                      /* 塗りの上の文字 */
+  --green: #047857;
   --red:   #dc2626;
-  --chart-bar:     #2a7de1;
-  --chart-bar-dim: rgba(42,125,225,0.26);
-  --chart-grid:    rgba(15,27,45,0.06);
-  --svc-1: #2a7de1;                                        /* サービス別の色（Annualの内訳）：Spotify */
+  --gold-1: #fbbf24; --gold-2: #f59e0b; --on-gold: #3a2600;   /* BEST のバッジ */
+  --chart-grid: rgba(20,20,40,0.07);
+  --svc-1: #2a7de1;                                        /* サービス別の色（Annualの内訳）：Spotify。配色を変えてもここは同じ */
   --svc-2: #f47230;                                        /* LINE MUSIC */
   --svc-3: #00b894;                                        /* SoundCloud */
   --svc-0: #a8b3c4;                                        /* その他・内訳なし */
-  --card-solid: #fbfcfe;                                   /* カードの地色（積み上げグラフの区切り用） */
-  --skel-a: rgba(40,90,160,0.07);
-  --skel-b: rgba(40,90,160,0.15);
-  --font: 'Inter', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
-  --mono: 'Space Mono', monospace;
-  --radius: 18px;
-  --shadow: 0 4px 24px rgba(30,60,110,0.08);
-  --shadow-hover: 0 8px 30px rgba(30,60,110,0.15);
-  --playlist-h: 352px;                                     /* プレイリストの高さ（PCで横並びのときは、左のタイルの高さまで伸びる） */
+  --skel-a: rgba(110,90,110,0.07);
+  --skel-b: rgba(110,90,110,0.15);
+  --shadow:       0 4px 24px rgba(50,35,45,0.08);
+  --shadow-hover: 0 10px 32px rgba(50,35,45,0.16);
+  /* ここから下は、配色ブロックの色から自動で決まる */
+  --bg-mid:   var(--surface-solid);
+  --grad:     linear-gradient(120deg, var(--grad-1), var(--grad-2));   /* 塗り：タブ・バッジ・チケットの半券・Homeの帯 */
+  --grad-ink: linear-gradient(120deg, var(--ink-1), var(--ink-2));     /* グラデ文字：数字・見出し */
 }
+/* どの配色でも共通（ダーク） */
 body.dark {
-  --bg-start: #0f2240;
-  --bg-mid:   #0d1522;
-  --bg-end:   #0a2229;
-  --surface:  rgba(21,29,44,0.86);
-  --surface-solid: #0b111b;
-  --nav-bg:   rgba(11,17,27,0.82);
-  --border:   rgba(130,160,205,0.18);
-  --text:     #e6edf7;
-  --text-muted: #93a3ba;
-  --text-dim:   #6b7a92;
-  --accent-a: #7ab3ff;
-  --accent-b: #fbbf24;
-  --accent-b-ink: #fcd34d;
-  --grad-ink: linear-gradient(120deg, #6aaeff, #8fd3ff);
   --green: #34d399;
   --red:   #f87171;
-  --chart-bar:     #5ea5ff;
-  --chart-bar-dim: rgba(94,165,255,0.28);
-  --chart-grid:    rgba(255,255,255,0.06);
+  --chart-grid: rgba(255,255,255,0.07);
   --svc-1: #338ced;
   --svc-2: #e76624;
   --svc-3: #00a888;
   --svc-0: #5a677c;
-  --card-solid: #141c2b;
   --skel-a: rgba(255,255,255,0.04);
   --skel-b: rgba(255,255,255,0.10);
-  --shadow: 0 4px 24px rgba(0,0,0,0.35);
-  --shadow-hover: 0 8px 30px rgba(0,0,0,0.5);
+  --shadow:       0 4px 24px rgba(0,0,0,0.35);
+  --shadow-hover: 0 10px 32px rgba(0,0,0,0.5);
+}
+
+/* ---------- 配色：サンセット（赤〜オレンジ） ---------- */
+[data-color="sunset"] {
+  --surface-solid: #fbf5f2;  --card-solid: #fffdfc;        /* ページの地色 / カードの地色 */
+  --surface: rgba(255,253,252,0.84);  --nav-bg: rgba(251,245,242,0.82);   /* 上の2色を少し透かしたもの（カード / 上のバー） */
+  --bg-start: #ffe1d6;       --bg-end: #ffeecf;            /* 背景のぼかし（左上 / 右下） */
+  --border: rgba(168,112,96,0.28);
+  --text: #2a1613;  --text-muted: #775a54;  --text-dim: #98807a;
+  --accent-a: #c41e3a;                                     /* メイン：リンク・強調 */
+  --accent-b: #4263eb;  --accent-b-ink: #3250cf;           /* サブ：集計中・平均ライン・参戦予定・フォーカス（線 / 文字） */
+  --grad-1: #cf1f44;    --grad-2: #ea5a1f;                 /* 塗りのグラデーション（ダークでも同じ） */
+  --ink-1: #c81e41;     --ink-2: #e2570e;                  /* グラデ文字 */
+  --chart-bar: #e2433c; --chart-bar-dim: rgba(226,67,60,0.24);   /* グラフの棒（濃い / 薄い） */
+}
+body.dark[data-color="sunset"] {
+  --surface-solid: #140c0e;  --card-solid: #221517;
+  --surface: rgba(34,21,23,0.86);  --nav-bg: rgba(20,12,14,0.82);
+  --bg-start: #3b1320;       --bg-end: #33200f;
+  --border: rgba(225,155,135,0.18);
+  --text: #f7ece8;  --text-muted: #bfa29b;  --text-dim: #8d726c;
+  --accent-a: #ff8f80;
+  --accent-b: #91a7ff;  --accent-b-ink: #bac8ff;
+  --ink-1: #ff7a6b;     --ink-2: #ffb36b;
+  --chart-bar: #ff7d6e; --chart-bar-dim: rgba(255,125,110,0.28);
+}
+/* ---------- 配色：アクア（青。もとの色） ---------- */
+[data-color="aqua"] {
+  --surface-solid: #f3f6fb;  --card-solid: #fbfcfe;
+  --surface: rgba(251,252,254,0.84);  --nav-bg: rgba(243,246,251,0.82);
+  --bg-start: #dde8fa;       --bg-end: #dcf0f3;
+  --border: rgba(96,125,165,0.28);
+  --text: #0f1b2d;  --text-muted: #55657c;  --text-dim: #7888a0;
+  --accent-a: #1a5ccb;
+  --accent-b: #d97706;  --accent-b-ink: #9a4a06;
+  --grad-1: #1b5fd9;    --grad-2: #2a8fe8;
+  --ink-1: #1857cf;     --ink-2: #2a8fe8;
+  --chart-bar: #2a7de1; --chart-bar-dim: rgba(42,125,225,0.26);
+}
+body.dark[data-color="aqua"] {
+  --surface-solid: #0b111b;  --card-solid: #141c2b;
+  --surface: rgba(20,28,43,0.86);  --nav-bg: rgba(11,17,27,0.82);
+  --bg-start: #0f2240;       --bg-end: #0a2229;
+  --border: rgba(130,160,205,0.18);
+  --text: #e6edf7;  --text-muted: #93a3ba;  --text-dim: #6b7a92;
+  --accent-a: #7ab3ff;
+  --accent-b: #fbbf24;  --accent-b-ink: #fcd34d;
+  --ink-1: #6aaeff;     --ink-2: #8fd3ff;
+  --chart-bar: #5ea5ff; --chart-bar-dim: rgba(94,165,255,0.28);
+}
+/* ---------- 配色：ネオン（紫〜ピンク） ---------- */
+[data-color="neon"] {
+  --surface-solid: #f7f5fc;  --card-solid: #fdfcff;
+  --surface: rgba(253,252,255,0.84);  --nav-bg: rgba(247,245,252,0.82);
+  --bg-start: #e9e0ff;       --bg-end: #ffe3f0;
+  --border: rgba(125,100,175,0.26);
+  --text: #1c1530;  --text-muted: #62597a;  --text-dim: #857c9c;
+  --accent-a: #7534e6;
+  --accent-b: #d97706;  --accent-b-ink: #9a4a06;
+  --grad-1: #6d28d9;    --grad-2: #d61f78;
+  --ink-1: #6d28d9;     --ink-2: #d61f78;
+  --chart-bar: #8b5cf6; --chart-bar-dim: rgba(139,92,246,0.26);
+}
+body.dark[data-color="neon"] {
+  --surface-solid: #0e0b18;  --card-solid: #1a1530;
+  --surface: rgba(26,21,48,0.86);  --nav-bg: rgba(14,11,24,0.82);
+  --bg-start: #2a1650;       --bg-end: #3a0f2c;
+  --border: rgba(170,150,225,0.18);
+  --text: #efeaff;  --text-muted: #a79fc4;  --text-dim: #7b7398;
+  --accent-a: #b79cff;
+  --accent-b: #fbbf24;  --accent-b-ink: #fcd34d;
+  --ink-1: #b79cff;     --ink-2: #ff8ac2;
+  --chart-bar: #a78bfa; --chart-bar-dim: rgba(167,139,250,0.28);
+}
+/* ---------- 配色：ミント（青緑〜緑） ---------- */
+[data-color="mint"] {
+  --surface-solid: #f2f8f5;  --card-solid: #fcfefd;
+  --surface: rgba(252,254,253,0.84);  --nav-bg: rgba(242,248,245,0.82);
+  --bg-start: #d6f2e7;       --bg-end: #e6f1d2;
+  --border: rgba(90,140,125,0.28);
+  --text: #10221d;  --text-muted: #4f665f;  --text-dim: #748a83;
+  --accent-a: #0d6d66;
+  --accent-b: #d97706;  --accent-b-ink: #9a4a06;
+  --grad-1: #0b7285;    --grad-2: #12934a;
+  --ink-1: #0b7285;     --ink-2: #0f8f47;
+  --chart-bar: #0f9a78; --chart-bar-dim: rgba(15,154,120,0.26);
+}
+body.dark[data-color="mint"] {
+  --surface-solid: #09110f;  --card-solid: #121f1c;
+  --surface: rgba(18,31,28,0.86);  --nav-bg: rgba(9,17,15,0.82);
+  --bg-start: #0e3a33;       --bg-end: #1a3312;
+  --border: rgba(130,190,170,0.18);
+  --text: #e6f4ef;  --text-muted: #93b3a8;  --text-dim: #6b877e;
+  --accent-a: #5eead4;
+  --accent-b: #fbbf24;  --accent-b-ink: #fcd34d;
+  --ink-1: #5eead4;     --ink-2: #a3e635;
+  --chart-bar: #34d399; --chart-bar-dim: rgba(52,211,153,0.28);
 }
 
 /* ===========================
@@ -91,7 +164,6 @@ body.dark {
 body {
   font-family: var(--font); color: var(--text);
   background: var(--surface-solid); min-height: 100vh;
-  transition: background 0.3s, color 0.3s;
   -webkit-font-smoothing: antialiased;
 }
 body.is-splash { overflow: hidden; }
@@ -106,6 +178,14 @@ button, select, input { font-family: inherit; }
     radial-gradient(ellipse at 90% 80%, var(--bg-end) 0%, transparent 55%),
     radial-gradient(ellipse at 50% 50%, var(--bg-mid) 0%, transparent 70%),
     var(--surface-solid);
+}
+
+/* 配色・ライト/ダークを切り替えたとき、押したボタンから円が広がって色が変わる（対応ブラウザのみ） */
+.theme-vt::view-transition-old(root) { animation: none; }
+.theme-vt::view-transition-new(root) { animation: vt-reveal .6s cubic-bezier(.3,.7,.2,1); }
+@keyframes vt-reveal {
+  from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0)); }
+  to   { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 0)); }
 }
 
 /* ===========================
@@ -134,7 +214,7 @@ button, select, input { font-family: inherit; }
 =========================== */
 .splash {
   position: fixed; inset: 0; z-index: 1000;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
   background:
     radial-gradient(ellipse at 20% 25%, var(--bg-start) 0%, transparent 60%),
     radial-gradient(ellipse at 80% 75%, var(--bg-end) 0%, transparent 60%),
@@ -145,11 +225,11 @@ button, select, input { font-family: inherit; }
 .splash .eq { height: 56px; gap: 7px; }
 .splash .eq span { width: 8px; border-radius: 4px; }
 .splash-title {
-  font-size: 26px; font-weight: 800; letter-spacing: -0.03em;
+  font-family: var(--display); font-size: 34px; font-weight: 700; letter-spacing: .01em;
   background: var(--grad-ink); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   animation: fadeUp .7s .1s both;
 }
-.splash-sub { font-family: var(--mono); font-size: 11px; letter-spacing: .18em; color: var(--text-muted); animation: fadeUp .7s .25s both; }
+.splash-sub { font-family: var(--display); font-weight: 600; font-size: 13px; letter-spacing: .24em; color: var(--text-muted); animation: fadeUp .7s .25s both; }
 .splash-sub::after { content: ""; animation: dots 1.4s steps(4) infinite; }
 @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
 
@@ -164,27 +244,57 @@ button, select, input { font-family: inherit; }
   border-bottom: 1px solid var(--border);
   position: sticky; top: 0; z-index: 100;
 }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -0.02em; text-decoration: none; color: var(--text); white-space: nowrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: .01em; text-decoration: none; color: var(--text); white-space: nowrap; }
 .topnav-right { display: flex; align-items: center; gap: 6px; }
-.tabs { display: flex; gap: 4px; }
+.tabs { position: relative; display: flex; gap: 4px; }
 .tab {
+  position: relative; z-index: 1;
   display: flex; align-items: center; gap: 6px; text-decoration: none;
   font-size: 13px; font-weight: 500; color: var(--text-muted);
   padding: 7px 13px; border-radius: 99px;
-  transition: background 0.2s, color 0.2s, transform 0.2s;
+  transition: background 0.2s, color 0.25s, transform 0.2s;
 }
 .tab-icon { display: none; }
 .tab:hover { background: color-mix(in srgb, var(--accent-a) 10%, transparent); color: var(--text); }
 .tab:active { transform: scale(0.95); }
-.tab[aria-current="page"] { background: var(--grad); color: var(--on-grad); }
-.theme-btn {
+.tab[aria-current="page"] { background: var(--grad); color: var(--on-grad); font-weight: 600; }
+/* いま開いているタブの印（丸い塗り）。タブを切り替えると横にすべって移動する */
+.tabs.has-pill::before {
+  content: ""; position: absolute; left: 0; top: 0; z-index: 0;
+  width: var(--pill-w, 0); height: var(--pill-h, 0);
+  transform: translate(var(--pill-x, 0), var(--pill-y, 0));
+  border-radius: 99px; background: var(--grad);
+}
+.tabs.pill-ready::before { transition: transform .42s cubic-bezier(.3,1.25,.4,1), width .3s ease; }
+.tabs.has-pill .tab[aria-current="page"] { background: none; }
+.round-btn {
   background: var(--surface); border: 1px solid var(--border); color: var(--text);
   width: 36px; height: 36px; border-radius: 50%; font-size: 15px; cursor: pointer;
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   transition: background 0.2s, transform 0.5s cubic-bezier(.5,1.6,.4,1);
 }
-.theme-btn:hover { background: color-mix(in srgb, var(--accent-a) 14%, transparent); }
-.theme-btn.spin { transform: rotate(360deg); }
+.round-btn:hover { background: color-mix(in srgb, var(--accent-a) 14%, transparent); }
+.round-btn.spin { transform: rotate(360deg); }
+
+/* 配色を選ぶメニュー */
+.color-wrap { position: relative; }
+.color-dot { width: 16px; height: 16px; border-radius: 50%; background: var(--grad); box-shadow: 0 0 0 2px var(--card-solid), 0 0 0 3px color-mix(in srgb, var(--accent-a) 45%, transparent); }
+.color-menu {
+  position: absolute; right: 0; top: calc(100% + 10px); z-index: 120;
+  display: grid; gap: 2px; padding: 8px; min-width: 172px;
+  background: var(--card-solid); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-hover);
+  transform-origin: top right; animation: pop .18s ease both;
+}
+@keyframes pop { from { opacity: 0; transform: scale(.94) translateY(-4px); } }
+.color-menu-title { font-family: var(--display); font-weight: 600; font-size: 12px; letter-spacing: .14em; color: var(--text-muted); padding: 4px 10px 6px; }
+.swatch {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 8px 10px; border: 0; border-radius: 10px; background: none;
+  color: var(--text); font-size: 13px; font-weight: 600; text-align: left; cursor: pointer;
+}
+.swatch:hover { background: color-mix(in srgb, var(--accent-a) 10%, transparent); }
+.swatch i { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; background: linear-gradient(135deg, var(--grad-1), var(--grad-2)); }
+.swatch[aria-checked="true"]::after { content: "✓"; margin-left: auto; color: var(--accent-a); font-weight: 700; }
 
 /* ===========================
    MAIN
@@ -192,7 +302,7 @@ button, select, input { font-family: inherit; }
 .content { max-width: 1100px; margin: 0 auto; padding: 36px 32px 60px; }
 .section-header { margin-bottom: 24px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .section-header h2 {
-  font-size: 28px; font-weight: 800; letter-spacing: -0.03em;
+  font-family: var(--display); font-size: 38px; font-weight: 700; letter-spacing: .005em; line-height: 1.05;
   background: var(--grad-ink); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
 .section-sub { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
@@ -219,8 +329,8 @@ button, select, input { font-family: inherit; }
 .card { padding: 24px; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
 .card-head.wrap { flex-wrap: wrap; }
-.card-label, .stat-block-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; color: var(--text-muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.label-sub { font-family: var(--font); letter-spacing: 0; font-size: 11px; opacity: .75; }
+.card-label, .stat-block-label { font-family: var(--display); font-weight: 600; font-size: 13px; letter-spacing: 0.14em; color: var(--text-muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.label-sub { font-family: var(--font); font-weight: 400; letter-spacing: 0; font-size: 11px; opacity: .85; }
 .more-link { font-size: 12px; font-weight: 600; color: var(--accent-a); text-decoration: none; white-space: nowrap; }
 .more-link .arrow { display: inline-block; transition: transform .2s; }
 .more-link:hover .arrow { transform: translateX(3px); }
@@ -230,11 +340,13 @@ button, select, input { font-family: inherit; }
 =========================== */
 .stat-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 16px; }
 .stat-row.three { grid-template-columns: repeat(3, 1fr); }
-.stat-block { padding: 22px 20px 20px; min-width: 0; }
-.stat-block-label { margin-bottom: 12px; }
-.stat-block-num { font-size: clamp(28px, 4vw, 48px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; margin-bottom: 8px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.stat-block-num.sm { font-size: clamp(20px, 2.6vw, 32px); }
-.unit { font-size: 0.45em; font-weight: 700; margin-left: 4px; }
+.stat-block { padding: 20px 20px 18px; min-width: 0; }
+.stat-block-label { margin-bottom: 10px; }
+.stat-block-num { font-family: var(--display); font-size: clamp(34px, 4.6vw, 56px); font-weight: 800; line-height: 1; margin-bottom: 8px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.stat-block-num.sm { font-size: clamp(28px, 3.2vw, 40px); }
+.stat-block-num.is-name { font-family: var(--font); font-size: clamp(20px, 2.6vw, 30px); letter-spacing: -0.03em; line-height: 1.2; }   /* 数字ではなく名前を出す枠 */
+.unit { font-family: var(--font); font-size: 0.4em; font-weight: 700; margin-left: 4px; }
+.unit.lead { margin: 0 4px 0 0; }                               /* 数字の前に付く言葉（「あと」など） */
 .stat-block-sub { font-size: 12px; color: var(--text-muted); }
 .nb { display: inline-block; }                                  /* ひとかたまり：入るかぎり途中では改行しない */
 
@@ -242,84 +354,120 @@ button, select, input { font-family: inherit; }
    CHART / SPOTIFY
 =========================== */
 .chart-wrap { position: relative; height: 260px; }
-.chart-caption { font-size: 11px; color: var(--text-muted); margin-top: 8px; }
 .spotify-frame { display: block; width: 100%; height: var(--playlist-h); border: 0; border-radius: 12px; }
 
 /* ===========================
    HOME：最新の週
-   上の段＝いちばん聴いたアーティスト（左）と分数（右）、下の段＝よく聴いた曲（左）と直近の推移（右）
+   色の帯＝いちばん聴いたアーティスト（左）と分数（右）。うしろの棒は、記録のある週ぜんぶの推移
+   その下＝よく聴いた曲（左）と直近の推移（右）
 =========================== */
+.hero { padding: 0; overflow: hidden; }
+.hero-banner { position: relative; isolation: isolate; padding: 22px 26px 26px; color: var(--on-grad); background: var(--grad); }
+.hero-banner::before {
+  content: ""; position: absolute; inset: 0; z-index: -2;
+  background: linear-gradient(to bottom, rgba(0,0,0,.13), transparent 40%), linear-gradient(to top, rgba(0,0,0,.2), transparent 62%);   /* 上と下を少し暗くして、小さい文字を読みやすく */
+}
+.hero-banner .card-head { margin-bottom: 20px; }
+.hero-banner .card-label, .hero-banner .mini-label { color: rgba(255,255,255,.88); }
+.hero-banner .more-link, .hero-banner .artist-link:hover { color: #fff; }
+.hero-banner .eq span { background: #fff; }
 .hero-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; }
 .hero-lead { min-width: 0; flex: 1 1 320px; }
-.hero-artist { font-size: clamp(30px, 4.4vw, 48px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; overflow-wrap: anywhere; text-wrap: balance; }
-.hero-others { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 8px; font-size: 15px; font-weight: 600; color: var(--text-muted); }
-.hero-others .artist-rank { display: inline-block; width: auto; margin-right: 6px; }
+.hero-artist { font-size: clamp(32px, 5.2vw, 60px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; overflow-wrap: anywhere; text-wrap: balance; }
+.hero-others { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 10px; font-size: 16px; font-weight: 600; color: rgba(255,255,255,.94); }
+.hero-others .artist-rank { display: inline-block; width: auto; margin-right: 6px; color: rgba(255,255,255,.75); }
 .hero-num { text-align: right; }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 40px; align-items: start; margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--border); }
-.hero-chart { height: 160px; }
+.latest-time { font-family: var(--display); font-size: clamp(54px, 6.6vw, 78px); font-weight: 800; line-height: .88; font-variant-numeric: tabular-nums; }
+.delta { display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; font-family: var(--display); font-size: 14px; font-weight: 700; letter-spacing: .02em; padding: 3px 11px; border-radius: 99px; animation: fadeUp .5s .6s both; }
+.hero .hero-banner .delta { color: #fff; background: rgba(0,0,0,.24); }
+.delta small { font-family: var(--font); font-size: 11px; font-weight: 500; letter-spacing: 0; opacity: .92; }
+/* 帯のうしろの棒：週ごとの分数（古い週→新しい週）。左は文字にかかるので薄く消す */
+.skyline {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 58%; z-index: -1;
+  display: flex; align-items: flex-end; gap: 3px; padding: 0 26px; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 18%, #000 62%); mask-image: linear-gradient(to right, transparent 18%, #000 62%);
+}
+.skyline i { flex: 1 1 0; min-width: 1px; border-radius: 3px 3px 0 0; background: rgba(255,255,255,.17); transform-origin: bottom; }
+.skyline i.on { background: rgba(255,255,255,.4); }
+.skyline i.gap { visibility: hidden; }
+.enter .skyline i { animation: rise .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k, 0) * 16ms + 150ms); }
+@keyframes rise { from { transform: scaleY(0); } }
+
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 40px; align-items: start; padding: 22px 26px 24px; }
+.hero-chart { height: 150px; }
 .hero-grid .artist-list { gap: 9px; }
 .hero-grid .artist-row { font-size: 14px; }
-.latest-time { font-size: 40px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
-.delta { display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; font-size: 12px; font-weight: 600; font-family: var(--mono); padding: 3px 10px; border-radius: 99px; animation: fadeUp .5s .6s both; }
 .delta.up,   .yoy.up   { color: var(--green); background: color-mix(in srgb, var(--green) 12%, transparent); }
 .delta.down, .yoy.down { color: var(--red);   background: color-mix(in srgb, var(--red) 12%, transparent); }
 .delta.flat, .yoy.flat { color: var(--text-muted); background: color-mix(in srgb, var(--text-muted) 12%, transparent); }
-.delta.pending, .pending-chip { color: var(--accent-b-ink); background: color-mix(in srgb, var(--accent-b) 16%, transparent); }   /* まだ途中の週 */
-.pending-chip { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; }
-.delta small { font-family: var(--font); font-weight: 500; opacity: .8; }
-.mini-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; color: var(--text-dim); margin-bottom: 8px; }
+.pending-chip { color: var(--accent-b-ink); background: color-mix(in srgb, var(--accent-b) 16%, transparent); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }   /* まだ途中の週・月・年 */
+.mini-label { font-family: var(--display); font-size: 12.5px; font-weight: 600; letter-spacing: 0.14em; color: var(--text-muted); margin-bottom: 8px; display: flex; align-items: baseline; gap: 4px 8px; flex-wrap: wrap; }
 
 /* ===========================
    HOME：各ページへの入口タイル＋プレイリスト
-   PC（幅901px以上）は横並び、それ以下は縦に並ぶ
+   PC（幅901px以上）は左にタイルを縦に4つ・右にプレイリスト、それ以下はタイル2列の下にプレイリスト
 =========================== */
 .home-lower { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 14px; }
-.tile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.tile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .tile-grid.odd .tile:first-child { grid-column: 1 / -1; }
-.tile { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; text-decoration: none; color: inherit; }
+.tile { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 15px; text-decoration: none; color: inherit; }
 .tile:hover { transform: translateY(-2px); }
-.tile .stat-block-label { justify-content: space-between; margin-bottom: 0; }
-.tile .arrow { color: var(--accent-a); font-family: var(--font); font-size: 13px; letter-spacing: 0; transition: transform .2s; }
+.tile-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tile .stat-block-label { margin-bottom: 0; }
+.tile .arrow { color: var(--accent-a); font-size: 13px; transition: transform .2s; }
 .tile:hover .arrow { transform: translateX(3px); }
+.tile-main { display: flex; flex-direction: column-reverse; gap: 10px; min-width: 0; flex: 1; justify-content: flex-end; }
+.tile-figure { min-width: 0; }
+.tile .stat-block-num { margin-bottom: 5px; white-space: nowrap; }
 .tile .stat-block-sub { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; overflow-wrap: anywhere; }
-.tile-more { margin-top: 10px; font-size: 12px; font-weight: 500; line-height: 1.6; overflow-wrap: anywhere;
+.tile-more { font-size: 12px; font-weight: 500; line-height: 1.6; overflow-wrap: anywhere;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 /* タイルの小さな棒グラフ（推移のかたちだけを見せる飾り。数字は各ページにある） */
-.spark { display: flex; align-items: flex-end; gap: 3px; height: 34px; margin-bottom: 12px; }
-.spark i { flex: 0 1 12px; min-width: 3px; min-height: 2px; border-radius: 2px 2px 0 0; background: var(--chart-bar-dim); }
+.spark { display: flex; align-items: flex-end; gap: 3px; height: 34px; }
+.spark i { flex: 0 1 12px; min-width: 3px; min-height: 2px; border-radius: 2px 2px 0 0; background: var(--chart-bar-dim); transform-origin: bottom; }
 .spark i.on { background: var(--chart-bar); }
+.tile:hover .spark i { animation: bounce .7s ease both; animation-delay: calc(var(--k, 0) * 28ms); }   /* タイルに乗ると棒が波打つ */
+@keyframes bounce { 35% { transform: scaleY(.45); } 70% { transform: scaleY(1.08); } }
 @media (min-width: 901px) {
-  .home-lower.with-playlist { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); }   /* タイル : プレイリスト の幅の比 */
-  .home-lower.with-playlist .tile-grid { grid-auto-rows: 1fr; }                          /* タイル2段とプレイリストの高さをそろえる */
+  .home-lower.with-playlist { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }   /* タイル : プレイリスト の幅の比 */
+  .home-lower.with-playlist .tile-grid { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; }
+  .home-lower.with-playlist .tile-grid.odd .tile:first-child { grid-column: auto; }
+  .home-lower.with-playlist .tile-main { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 18px; }
+  .home-lower.with-playlist .tile-figure { flex: 1 1 auto; min-width: min-content; }     /* 数字は折り返さず、棒グラフの方を縮める */
+  .home-lower.with-playlist .spark { flex: 0 1 46%; min-width: 0; height: 46px; justify-content: flex-end; }
+  .home-lower.with-playlist .tile-more { -webkit-line-clamp: 1; }
   .home-lower.with-playlist #spotifyCard { display: flex; flex-direction: column; }
   .home-lower.with-playlist .spotify-frame { flex: 1 1 var(--playlist-h); min-height: var(--playlist-h); height: auto; }
   .home-lower:not(.with-playlist) .tile-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .home-lower:not(.with-playlist) .tile-grid.odd .tile:first-child { grid-column: auto; }
 }
+.tile-name { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; margin-bottom: 5px; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
 .artist-list { display: flex; flex-direction: column; gap: 6px; }
 .artist-row { display: flex; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 500; min-width: 0; }
 .artist-row > span:last-child { min-width: 0; overflow-wrap: anywhere; }
-.artist-rank { font-family: var(--mono); font-size: 10px; color: var(--text-muted); width: 22px; flex-shrink: 0; }
+.artist-rank { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--text-muted); width: 22px; flex-shrink: 0; }
 .track-artist { color: var(--text-muted); font-weight: 400; }
 
 /* ===========================
-   WEEKLY / ANNUAL
+   WEEKLY / MONTHLY / ANNUAL
 =========================== */
 .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 .data-card { padding: 20px; }
-.data-card-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 0; }
-.data-card-title .yr { font-size: 13px; color: var(--text-muted); font-weight: 500; margin-right: 6px; }
-.data-card-time { font-family: var(--mono); font-size: 12px; color: var(--green); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.data-card-title { font-family: var(--display); font-size: 28px; font-weight: 700; line-height: 1.1; margin-bottom: 6px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 0; }
+.data-card-title .yr { font-size: 15px; color: var(--text-muted); font-weight: 600; margin-right: 8px; letter-spacing: .04em; }
+.data-card-time { font-family: var(--display); font-size: 16px; font-weight: 600; letter-spacing: .02em; color: var(--green); display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
 .data-card-divider { border: none; border-top: 1px solid var(--border); margin: 14px 0 12px; }
 .data-card.is-latest { border-color: var(--accent-a); }
-.badge { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; letter-spacing: .08em; color: var(--on-grad); background: var(--grad); padding: 3px 8px; border-radius: 99px; margin-left: 8px; }
+.badge { display: inline-flex; align-items: center; gap: 5px; font-family: var(--display); font-size: 12px; font-weight: 700; letter-spacing: .1em; color: var(--on-grad); background: var(--grad); padding: 3px 9px; border-radius: 99px; margin-left: 8px; }
 .badge .eq span { background: var(--on-grad); }
-.badge.best { color: #fff; background: linear-gradient(120deg, #fb923c, #f43f5e); }
-.yoy { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; }
+.badge.best { color: var(--on-gold); background: linear-gradient(120deg, var(--gold-1), var(--gold-2)); }
+.yoy { font-family: var(--display); font-size: 14px; font-weight: 700; letter-spacing: .02em; padding: 1px 8px; border-radius: 99px; white-space: nowrap; }
 
 .more-wrap { display: flex; justify-content: center; margin-top: 18px; }
 .more-wrap:empty { display: none; }
+.list-note { font-size: 12px; color: var(--text-muted); text-align: center; }
 .more-btn {
   background: var(--surface); border: 1px solid var(--border); color: var(--accent-a);
   font-size: 13px; font-weight: 600; padding: 9px 22px; border-radius: 99px; cursor: pointer;
@@ -331,7 +479,7 @@ button, select, input { font-family: inherit; }
 
 /* ===========================
    SERVICE BREAKDOWN（Annual：サービス別の内訳）
-   色は :root / body.dark の --svc-1〜3 と --svc-0
+   色は --svc-1〜3 と --svc-0（どの配色でも同じ色）
 =========================== */
 .svc-bar { display: flex; gap: 2px; height: 10px; margin: 12px 0 10px; }
 .svc-bar span { min-width: 3px; border-radius: 2px; }
@@ -340,7 +488,7 @@ button, select, input { font-family: inherit; }
 .svc-legend { display: flex; flex-direction: column; gap: 5px; }
 .svc-row { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; }
 .svc-dot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
-.svc-val { margin-left: auto; font-family: var(--mono); font-size: 11px; font-weight: 400; color: var(--text-muted); white-space: nowrap; }
+.svc-val { margin-left: auto; font-family: var(--display); font-size: 14px; font-weight: 500; letter-spacing: .02em; color: var(--text-muted); white-space: nowrap; }
 .chart-legend { display: flex; gap: 4px 14px; flex-wrap: wrap; font-size: 11px; color: var(--text-muted); }
 .chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
 
@@ -348,24 +496,27 @@ button, select, input { font-family: inherit; }
    ARTISTS（アーティスト別の累計）
 =========================== */
 .artist-rows { display: flex; flex-direction: column; gap: 10px; }
-.artist-item { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 10px; padding: 12px 18px; border-radius: 16px; }
-.artist-item-rank { font-family: var(--mono); font-size: 12px; color: var(--text-muted); padding-top: 4px; }
+.artist-item { display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 10px; padding: 12px 18px; border-radius: 16px; }
+.artist-item-rank { font-family: var(--display); font-size: 22px; font-weight: 700; line-height: 1.15; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.artist-item.top3 .artist-item-rank { font-size: 30px; font-weight: 800; line-height: .95; background: var(--grad-ink); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }   /* 1〜3位は大きく */
 .artist-item-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .artist-item-name { font-size: 15px; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
-.artist-item-min { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.artist-item-min { font-family: var(--display); font-size: 24px; font-weight: 700; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .artist-item-min .unit { font-size: 11px; }
 .meter { height: 6px; border-radius: 99px; background: var(--chart-grid); margin: 8px 0; overflow: hidden; }
-.meter span { display: block; height: 100%; min-width: 3px; border-radius: 99px; background: var(--chart-bar); }
-.artist-item-meta { font-family: var(--mono); font-size: 11px; color: var(--text-muted); line-height: 1.7; }
+.meter span { display: block; height: 100%; min-width: 3px; border-radius: 99px; background: var(--grad); transform-origin: left; }
+.enter .meter span { animation: grow .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 60ms + 120ms); }
+@keyframes grow { from { transform: scaleX(0); } }
+.artist-item-meta { font-size: 12px; color: var(--text-muted); line-height: 1.6; font-variant-numeric: tabular-nums; }
 .artist-item-meta span:not(.sep) { white-space: nowrap; }
 .artist-item-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 2px 24px; flex-wrap: wrap; }
 .artist-item-top { font-size: 12px; overflow-wrap: anywhere; }
 .live-tag { margin-left: 6px; vertical-align: 2px; white-space: nowrap; }
 
 /* 検索したアーティストの「今までにこれだけ聴いた」カード */
-.spotlight-name { font-size: clamp(20px, 3vw, 30px); font-weight: 800; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.spotlight-name { font-size: clamp(22px, 3.2vw, 34px); font-weight: 800; letter-spacing: -0.03em; overflow-wrap: anywhere; }
 .spotlight-line { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 6px 0 4px; font-size: 14px; color: var(--text-muted); }
-.spotlight-num { font-size: clamp(30px, 5vw, 52px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.spotlight-num { font-family: var(--display); font-size: clamp(40px, 6vw, 66px); font-weight: 800; line-height: .95; font-variant-numeric: tabular-nums; }
 .spotlight-extra { font-size: 13px; margin-top: 10px; display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; overflow-wrap: anywhere; }
 
 /* 他のページのアーティスト名 → Artistsページへのリンク */
@@ -378,7 +529,7 @@ button, select, input { font-family: inherit; }
 .live-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
 .year-divider {
   grid-column: 1 / -1;
-  font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--text-muted);
+  font-family: var(--display); font-size: 15px; font-weight: 600; letter-spacing: .12em; color: var(--text-muted);
   margin: 14px 4px 0; display: flex; gap: 10px; align-items: center;
 }
 .year-divider::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
@@ -391,10 +542,10 @@ button, select, input { font-family: inherit; }
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: 14px 6px;
 }
-.ticket-month { font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .16em; opacity: .9; }
-.ticket-day { font-size: 32px; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.ticket-sub { font-family: var(--mono); font-size: 9px; letter-spacing: .08em; opacity: .85; margin-top: 3px; }
-.ticket-raw { font-family: var(--mono); font-size: 11px; margin-top: 4px; overflow-wrap: anywhere; }
+.ticket-month { font-family: var(--display); font-size: 14px; font-weight: 700; letter-spacing: .18em; margin-right: -.18em; opacity: .92; }
+.ticket-day { font-family: var(--display); font-size: 42px; font-weight: 800; line-height: .95; font-variant-numeric: tabular-nums; }
+.ticket-sub { font-family: var(--display); font-size: 12.5px; font-weight: 600; letter-spacing: .08em; opacity: .9; margin-top: 4px; }
+.ticket-raw { font-family: var(--display); font-size: 14px; font-weight: 600; margin-top: 4px; overflow-wrap: anywhere; }
 .ticket-body {
   position: relative; min-width: 0;
   padding: 14px 18px; border-left: 2px dashed var(--border);
@@ -410,19 +561,21 @@ button, select, input { font-family: inherit; }
 .ticket-name { font-size: 12px; color: var(--text-muted); line-height: 1.5; overflow-wrap: anywhere; }
 .ticket-meta { margin-top: 4px; display: flex; gap: 6px; flex-wrap: wrap; }
 .ticket-tag {
-  display: inline-block; font-family: var(--mono); font-size: 10px; font-weight: 700;
+  display: inline-block; font-size: 10.5px; font-weight: 700;
   padding: 2px 9px; border-radius: 99px;
-  color: var(--accent-a); background: color-mix(in srgb, var(--accent-a) 14%, transparent);
+  color: var(--accent-a); background: color-mix(in srgb, var(--accent-a) 13%, transparent);
 }
 .ticket-tag.first { color: var(--text-muted); background: color-mix(in srgb, var(--text-muted) 12%, transparent); }
 .ticket-tag.soon  { color: var(--accent-b-ink); background: color-mix(in srgb, var(--accent-b) 16%, transparent); }
 
-/* 複数のアーティストが出た公演（フェスなど）：1枚のチケットに出演者を並べる */
+/* 複数のアーティストが出た公演：1枚のチケットに出演者を並べる。出演者が多い公演（フェス）は横いっぱいの幅にする */
 .act-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .act { display: inline-flex; align-items: baseline; gap: 5px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: color-mix(in srgb, var(--text-muted) 10%, transparent); overflow-wrap: anywhere; }
 .act.again { background: color-mix(in srgb, var(--accent-a) 12%, transparent); }       /* 2回目以降のアーティスト */
-.act small { font-family: var(--mono); font-size: 9px; font-weight: 700; color: var(--accent-a); white-space: nowrap; }
-.live-grid.events { grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); }   /* 公演ごとの表示は幅を広めに */
+.act small { font-size: 9.5px; font-weight: 700; color: var(--accent-a); white-space: nowrap; }
+.ticket.wide { grid-column: 1 / -1; }      /* 幅は packTickets() が行ごとに決め直す（2列ぶん〜横いっぱい） */
+.ticket.wide .ticket-artist { font-size: 18px; letter-spacing: -0.01em; }
+.ticket.wide .ticket-body { padding: 16px 20px; }
 
 /* 参戦予定のチケット */
 .ticket.upcoming { border: 1px dashed var(--accent-b); }
@@ -441,18 +594,18 @@ button, select, input { font-family: inherit; }
 .search-input:focus { outline: none; border-color: var(--accent-b); }
 @media (min-width: 681px) { #artistSearch { width: 260px; } }
 .search-input::placeholder { color: var(--text-dim); }
-.count-chip { font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
+.count-chip { font-family: var(--display); font-size: 15px; font-weight: 600; letter-spacing: .03em; color: var(--text-muted); }
 
 /* ===========================
    FOOTER
 =========================== */
 .site-foot {
   display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;
-  margin-top: 36px; font-family: var(--mono); font-size: 11px; color: var(--text-dim);
+  margin-top: 36px; font-family: var(--display); font-size: 14px; font-weight: 500; letter-spacing: .03em; color: var(--text-dim);
 }
 .site-foot button {
   background: none; border: 1px solid var(--border); color: var(--text-muted);
-  border-radius: 99px; padding: 4px 12px; font-size: 11px; cursor: pointer; transition: border-color .2s, color .2s;
+  border-radius: 99px; padding: 4px 12px; font-family: var(--font); font-size: 11px; cursor: pointer; transition: border-color .2s, color .2s;
 }
 .site-foot button:hover { border-color: var(--accent-a); color: var(--accent-a); }
 .site-foot button.loading { opacity: .5; pointer-events: none; }
@@ -469,6 +622,7 @@ button, select, input { font-family: inherit; }
 .skel-num  { height: 44px; width: 70%; max-width: 320px; margin-bottom: 10px; }
 .skel-line { height: 14px; margin: 10px 0; }
 .skel-card { height: 180px; border-radius: var(--radius); }
+.hero-banner .skel { background: rgba(255,255,255,.22); animation: none; }
 .empty { text-align: center; color: var(--text-muted); font-size: 13px; padding: 28px 12px; grid-column: 1 / -1; }
 .error-banner {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -494,6 +648,7 @@ button, select, input { font-family: inherit; }
     backdrop-filter: none; -webkit-backdrop-filter: none;
     background: var(--surface-solid);
   }
+  .brand { font-size: 20px; }
   .content { padding: 20px 16px calc(96px + env(safe-area-inset-bottom)); }
   .tabs {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 100;
@@ -507,28 +662,37 @@ button, select, input { font-family: inherit; }
   .tab-icon { display: block; font-size: 18px; line-height: 1; transition: transform .25s cubic-bezier(.5,1.6,.4,1); }
   .tab[aria-current="page"] { background: color-mix(in srgb, var(--accent-a) 14%, transparent); color: var(--text); }
   .tab[aria-current="page"] .tab-icon { transform: translateY(-2px) scale(1.12); }
-  .section-header h2 { font-size: 24px; }
+  .tabs.has-pill::before { border-radius: 12px; background: color-mix(in srgb, var(--accent-a) 15%, transparent); }
+  .section-header h2 { font-size: 32px; }
   .stat-row { grid-template-columns: 1fr; }
   .stat-row.three { grid-template-columns: 1fr 1fr; gap: 10px; }   /* 1つ目は横いっぱい、残り2つは横並び */
   .stat-block { padding: 16px 16px 14px; }
   .stat-block-label { margin-bottom: 8px; }
   .card { padding: 18px; }
+  .hero { padding: 0; }
+  .hero-banner { padding: 18px 18px 22px; }
+  .hero-banner .card-head { margin-bottom: 16px; }
   .hero-num { text-align: left; }
-  .hero-grid { margin-top: 20px; padding-top: 18px; }
-  .latest-time { font-size: 36px; }
+  .hero-grid { padding: 18px 18px 20px; }
+  .skyline { padding: 0 18px; height: 46%; -webkit-mask-image: linear-gradient(to right, transparent, #000 60%); mask-image: linear-gradient(to right, transparent, #000 60%); }
   .chart-wrap { height: 210px; }
   .hero-chart { height: 140px; }
   .tile-grid { gap: 10px; }
+  .tile { padding: 14px 14px 13px; }
+  .tile-name { font-size: 18px; }
   .ticket { grid-template-columns: 72px 1fr; }
-  .ticket-day { font-size: 28px; }
-  .ticket-body { padding: 12px 14px; }
+  .ticket-day { font-size: 36px; }
+  .ticket-body, .ticket.wide .ticket-body { padding: 12px 14px; }
+  .ticket.wide .ticket-artist { font-size: 16px; }
   .filter-bar { width: 100%; }
   .search-input { flex: 1 1 160px; width: auto; }
-  .artist-item { grid-template-columns: 36px minmax(0, 1fr); padding: 12px 14px; }
-  .artist-item-min { font-size: 16px; }
+  .artist-item { grid-template-columns: 38px minmax(0, 1fr); padding: 12px 14px; }
+  .artist-item.top3 .artist-item-rank { font-size: 26px; }
+  .artist-item-min { font-size: 21px; }
   .artist-item-meta .sep { display: none; }
   .artist-item-meta .range { display: block; }                 /* 聴いた期間は次の行に */
   .artist-item-foot { display: block; }                        /* いちばん聴いた曲も次の行に */
+  .color-menu { position: fixed; right: 12px; top: 60px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -537,11 +701,21 @@ button, select, input { font-family: inherit; }
 </head>
 <body class="is-splash">
 <script>
+  /* 配色の設定（画面が出る前に読むので、ここに置いています） */
+  var COLORS = [                        // 配色ボタンに出る順。id は CSS の [data-color="…"] と同じ名前にする
+    { id: "sunset", name: "サンセット" },
+    { id: "aqua",   name: "アクア" },
+    { id: "neon",   name: "ネオン" },
+    { id: "mint",   name: "ミント" }
+  ];
+  var DEFAULT_COLOR = "sunset";         // 初めて開いたときの配色（上の id のどれか）
   (function () {
-    var saved = null;
-    try { saved = localStorage.getItem("theme"); } catch (e) {}
+    var theme = null, color = null;
+    try { theme = localStorage.getItem("theme"); color = localStorage.getItem("color"); } catch (e) {}
     var preferDark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
-    if (saved === "dark" || (!saved && preferDark)) document.body.classList.add("dark");
+    if (theme === "dark" || (!theme && preferDark)) document.body.classList.add("dark");
+    var known = COLORS.some(function (c) { return c.id === color; });
+    document.body.setAttribute("data-color", known ? color : DEFAULT_COLOR);
   })();
 </script>
 
@@ -566,7 +740,11 @@ button, select, input { font-family: inherit; }
       <a class="tab hidden" href="#artists" data-section="artists" id="artistsTab"><span class="tab-icon" aria-hidden="true">🎤</span>Artists</a>
       <a class="tab" href="#live"      data-section="live"><span class="tab-icon" aria-hidden="true">🎫</span>Live</a>
     </nav>
-    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="テーマを切り替え">🌙</button>
+    <div class="color-wrap">
+      <button class="round-btn" id="colorBtn" onclick="toggleColorMenu()" aria-label="配色を選ぶ" title="配色を選ぶ" aria-haspopup="true" aria-expanded="false"><span class="color-dot" aria-hidden="true"></span></button>
+      <div class="color-menu hidden" id="colorMenu" role="menu" aria-label="配色"></div>
+    </div>
+    <button class="round-btn" id="themeBtn" onclick="toggleTheme()" aria-label="テーマを切り替え">🌙</button>
   </div>
 </header>
 
@@ -580,31 +758,34 @@ button, select, input { font-family: inherit; }
 
   <!-- ===== DASHBOARD ===== -->
   <section id="dashboard">
-    <!-- 最新の週：いちばん聴いたアーティストを主役に、分数・よく聴いた曲・直近の推移をまとめる -->
-    <div class="card anim mb">
-      <div class="card-head">
-        <div class="card-label">
-          <span class="eq xs" aria-hidden="true"><span></span><span></span><span></span></span>
-          LATEST WEEK
-          <span id="latestRange" class="label-sub"></span>
+    <!-- 最新の週：色の帯にいちばん聴いたアーティストと分数、その下によく聴いた曲と直近の推移 -->
+    <div class="card hero anim mb">
+      <div class="hero-banner">
+        <div id="heroSkyline" class="skyline" aria-hidden="true"></div>
+        <div class="card-head">
+          <div class="card-label">
+            <span class="eq xs" aria-hidden="true"><span></span><span></span><span></span></span>
+            LATEST WEEK
+            <span id="latestRange" class="label-sub"></span>
+          </div>
+          <a class="more-link" href="#weekly">週ごとの記録 <span class="arrow">→</span></a>
         </div>
-        <a class="more-link" href="#weekly">週ごとの記録 <span class="arrow">→</span></a>
-      </div>
-      <div id="latestWeek">
-        <span class="skel skel-num"></span>
-        <span class="skel skel-line" style="width:70%"></span>
-        <span class="skel skel-line" style="width:55%"></span>
+        <div id="latestWeek">
+          <span class="skel skel-num"></span>
+          <span class="skel skel-line" style="width:70%"></span>
+          <span class="skel skel-line" style="width:55%"></span>
+        </div>
       </div>
       <div class="hero-grid">
         <div id="latestTracks"><span class="skel skel-line" style="width:70%"></span><span class="skel skel-line" style="width:55%"></span></div>
         <div>
+          <div class="mini-label" id="chartLabel">WEEKLY TREND</div>
           <div class="chart-wrap hero-chart"><canvas id="weeklyChart" aria-label="週ごとの再生時間グラフ" role="img"></canvas></div>
-          <div id="chartLabel" class="chart-caption"></div>
         </div>
       </div>
     </div>
 
-    <!-- 各ページへの入口タイル＋プレイリスト（PCは横並び / スマホは縦並び） -->
+    <!-- 各ページへの入口タイル＋プレイリスト（PCは左にタイル4つ・右にプレイリスト / スマホは縦並び） -->
     <div id="homeLower" class="home-lower">
       <div id="homeTiles" class="tile-grid">
         <span class="skel skel-card" style="height:120px"></span><span class="skel skel-card" style="height:120px"></span>
@@ -721,13 +902,13 @@ button, select, input { font-family: inherit; }
     <div class="stat-row three">
       <div class="stat-block anim">
         <div class="stat-block-label">MOST PLAYED ARTIST</div>
-        <div id="artistTopName" class="stat-block-num sm grad-text">—</div>
+        <div id="artistTopName" class="stat-block-num sm is-name grad-text">—</div>
         <div id="artistTopSub" class="stat-block-sub"></div>
       </div>
       <div class="stat-block anim">
         <div class="stat-block-label">ARTISTS</div>
         <div id="artistTotal" class="stat-block-num sm grad-text">—</div>
-        <div class="stat-block-sub">これまでに聴いた数</div>
+        <div id="artistTotalSub" class="stat-block-sub"></div>
       </div>
       <div class="stat-block anim">
         <div class="stat-block-label">TOTAL TIME</div>
@@ -762,7 +943,7 @@ button, select, input { font-family: inherit; }
     <div class="stat-row three">
       <div class="stat-block anim">
         <div class="stat-block-label">MOST SEEN ARTIST</div>
-        <div id="mostSeenArtist" class="stat-block-num sm grad-text">—</div>
+        <div id="mostSeenArtist" class="stat-block-num sm is-name grad-text">—</div>
         <div id="mostSeenCount" class="stat-block-sub"></div>
       </div>
       <div class="stat-block anim">
@@ -817,11 +998,28 @@ const SERVICE_NAMES = { linemusic: "LINE MUSIC" };
 const REST_LABEL    = "その他・内訳なし";
 
 const LIVE_GROUP    = true;   // Liveで同じ日・同じ公演名をチケット1枚にまとめる（false にすると1組ずつの表示に戻る）
+const FES_WIDE      = 5;      // 出演者がこの数以上の公演（フェス）は、チケットを2列ぶんの幅にする（行が余るときは右端まで広げる）
 const CHART_WEEKS   = 8;      // ホームのグラフに出す週数
 const TREND_WEEKS_MAX = 53;   // Weeklyページのグラフに出す週数の上限
-const WEEKLY_SHOW   = 5;      // Weeklyページで最初に出す週数
+const WEEKLY_SHOW   = 6;      // Weeklyページで最初に出す週数
 const MONTHLY_SHOW  = 6;      // Monthlyページで最初に出す月数
+const ARTISTS_MAX   = 100;    // Artistsページの一覧に並べる上限（上位◯組まで。0 にすると全員を並べる）
 const ARTISTS_SHOW  = 30;     // Artistsページで最初に出す組数（「もっと見る」で同じ数ずつ増える）
+
+// 表記の読み替え：左 ＝ ライブ履歴などに書いてある表記、右 ＝ Artistタブでの名前。
+// Artistタブの alias 列に書くのと同じ働きで、ライブとアーティストの累計がつながる（シートは書き換えない）。行を足せば増やせる
+const NAME_ALIASES = {
+  "くじら":             "whaledontsleep",
+  "めいちゃん":         "Meychan",
+  "空白ごっこ":         "Kuhakugokko",
+  "藤井風":             "Fujii Kaze",
+  "緑黄色社会":         "Ryokuoushoku Shakai",
+  "帝国喫茶":           "Teikokukissa",
+  "T.O.C.A.":           "T.O.C.A",
+  "blue rose paradism": "Blue rose paradigm",
+  "LOT SPiLiTS":        "LOT SPiRiTS",
+  "pache":              "pachae"
+};
 const FETCH_TIMEOUT = 15000;  // 通信を諦めるまでのミリ秒
 const SPLASH_MIN    = 1200;   // ローディング画面を最低何ミリ秒見せるか
 const CACHE_KEY     = "mma-cache-v2";
@@ -830,6 +1028,8 @@ const THIS_YEAR     = String(NOW.getFullYear());
 const TODAY         = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; })();
 const SECTIONS      = ["dashboard", "weekly", "monthly", "annual", "artists", "live"];
 const REDUCED       = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const TICK_FONT     = { family: "'Barlow Condensed', sans-serif", size: 13, weight: 500 };   // グラフの目盛りの文字
+// ※ 配色（サンセット/アクア/ネオン/ミント）の一覧と、初めて開いたときの配色は、<body> のすぐ下の COLORS / DEFAULT_COLOR
 
 let weeklyData = [], monthlyData = [], yearlyData = [], liveData = [], artistData = [];
 let yearServices = [];            // Yearsタブのサービス列（parseYearで決まる）
@@ -1123,18 +1323,26 @@ function parseArtists(csv) {
   })).filter(a => a.artist);
 
   list.sort((a, b) => b.minutes - a.minutes || b.plays - a.plays);         // 再生時間の多い順 ＝ 全体の順位
+  const extra = new Map();                                                  // コードの NAME_ALIASES にある別表記（Artistタブの名前ごと）
+  Object.entries(NAME_ALIASES).forEach(([other, name]) => {
+    const k = normName(name);
+    extra.set(k, [...(extra.get(k) || []), other]);
+  });
   artistByName = new Map();
   artistByKey  = new Map();
+  const byAlias = [];
   list.forEach((a, i) => {
     a.rank = i + 1;
     a.firstNum = dateNum(a.first);
     a.lastNum  = dateNum(a.last);
     a.nkey = normName(a.artist);
-    const aliases = a.alias.split(/[,、，;；\n]/).map(normName).filter(Boolean);
+    const aliases = [...a.alias.split(/[,、，;；\n]/), ...(extra.get(a.nkey) || [])].map(normName).filter(Boolean);   // シートの alias 列 ＋ コードの読み替え
     a.skey = [a.nkey, ...aliases].join("\n");                               // 検索用（別名もここに入る）
     artistByName.set(a.artist, a);
-    [a.nkey, ...aliases].forEach(k => { if (!artistByKey.has(k)) artistByKey.set(k, a); });   // 同じ読みなら順位が上の方
+    if (!artistByKey.has(a.nkey)) artistByKey.set(a.nkey, a);               // 同じ読みなら順位が上の方
+    aliases.forEach(k => byAlias.push([k, a]));
   });
+  byAlias.forEach(([k, a]) => { if (!artistByKey.has(k)) artistByKey.set(k, a); });   // 別名は、その名前の行がほかにないときだけ使う
   return list;
 }
 // 名前から累計データを探す（まず表記そのまま、次に表記ゆれをならして）
@@ -1227,6 +1435,7 @@ function totalMinutes() {
 
 function updateDashboard() {
   renderTiles();
+  renderSkyline();
   const latest = weeklyData.at(-1), prev = weeklyData.at(-2);
   if (!latest) {
     $("latestWeek").innerHTML = `<div class="empty">まだ記録がありません</div>`;
@@ -1258,7 +1467,7 @@ function updateDashboard() {
           `<span><span class="artist-rank">#${i + 2}</span>${artistHtml(a)}</span>`).join("")}</div>` : ""}
       </div>
       <div class="hero-num">
-        <div class="latest-time grad-text" id="latestMinutes"></div>
+        <div class="latest-time" id="latestMinutes"></div>
         ${deltaHtml}
       </div>
     </div>`;
@@ -1271,7 +1480,7 @@ function sparkHtml(values, mark = values.length - 1) {
   const max = Math.max(0, ...values);
   if (!max || values.length < 2) return "";
   return `<div class="spark" aria-hidden="true">${values.map((v, i) =>
-    `<i class="${i === mark ? "on" : ""}" style="height:${(v / max * 100).toFixed(1)}%"></i>`).join("")}</div>`;
+    `<i class="${i === mark ? "on" : ""}" style="--k:${i};height:${(v / max * 100).toFixed(1)}%"></i>`).join("")}</div>`;
 }
 // Homeのタイル：最新の月・年・ライブ・アーティストの要約。押すとそのページへ
 function renderTiles() {
@@ -1282,14 +1491,16 @@ function renderTiles() {
   const m = monthlyData.at(-1);
   if (m) {
     const before = monthlyData.find(p => p.m && m.m && p.year * 12 + p.m === m.year * 12 + m.m - 1);   // ひとつ前の月
+    const pend = monthPending(m);
     tiles.push({ href: "#monthly", label: "MONTHLY", body: num(m.minutes, "分"), spark: sparkHtml(monthlyData.slice(-12).map(p => p.minutes)),
-      sub: `${esc(m.year)}年${esc(m.month)} ${pctHtml(m.minutes, before?.minutes, "前月比")}`, more: names(m.tops) });
+      sub: `${esc(m.year)}年${esc(m.month)} ${pctHtml(m.minutes, before?.minutes, "前月比", pend) || (pend ? PENDING_CHIP : "")}`, more: names(m.tops) });
   }
   const y = yearlyData.at(-1);
   if (y) {
     const before = yearlyData.find(p => Number(p.year) === Number(y.year) - 1);
+    const pend = yearPending(y);
     tiles.push({ href: "#annual", label: "ANNUAL", body: num(y.minutes, "分"), spark: sparkHtml(yearlyData.map(p => p.minutes)),
-      sub: `${esc(y.year)}年 ${pctHtml(y.minutes, before?.minutes, "前年比")}`, more: names(y.artists) });
+      sub: `${esc(y.year)}年 ${pctHtml(y.minutes, before?.minutes, "前年比", pend) || (pend ? PENDING_CHIP : "")}`, more: names(y.artists) });
   }
   if (liveData.length) {
     const next = liveData.filter(l => l.upcoming).sort((a, b) => a.diff - b.diff)[0];
@@ -1302,7 +1513,7 @@ function renderTiles() {
     const spark = sparkHtml(perYear, Number(THIS_YEAR) - from);
     if (next) {
       tiles.push({ href: "#live", label: "NEXT LIVE", spark,
-        body: `<div class="stat-block-num sm grad-text">${next.diff === 0 ? "本日!" : `あと${next.diff}<span class="unit">日</span>`}</div>`,
+        body: `<div class="stat-block-num sm grad-text">${next.diff === 0 ? `<span class="unit lead">本日!</span>` : `<span class="unit lead">あと</span>${next.diff}<span class="unit">日</span>`}</div>`,
         sub: `${esc(next.year)}/${esc(next.date)}`, more: what(next) });
     } else {
       const mine = past.filter(l => l.year === THIS_YEAR);
@@ -1313,20 +1524,22 @@ function renderTiles() {
     }
   }
   if (artistData.length) {
-    const top = artistData[0];
-    tiles.push({ href: "#artists", label: "ARTISTS", body: num(artistData.length, "組"), spark: sparkHtml(artistData.slice(0, 12).map(a => a.minutes), 0),
-      sub: "これまでに聴いた数", more: `1位 ${esc(top.artist)} · <span class="nb">${fmtDur(top.minutes)}</span>` });
+    // いちばん聴いたアーティストを主役に（組数は、シートを上位だけにすると意味が変わるので出さない）
+    const [top, second, third] = artistData;
+    tiles.push({ href: "#artists", label: "ARTISTS", body: `<div class="tile-name">${esc(top.artist)}</div>`,
+      spark: sparkHtml(artistData.slice(0, 12).map(a => a.minutes), 0),
+      sub: dots(["1位", fmtDur(top.minutes)]),
+      more: [second && `2位 ${esc(second.artist)}`, third && `3位 ${esc(third.artist)}`].filter(Boolean).join(" · ") });
   }
   $("homeTiles").classList.toggle("odd", tiles.length % 2 === 1);
   $("homeTiles").innerHTML = tiles.map(t => `
     <a class="stat-block tile anim" href="${t.href}">
-      <div class="stat-block-label">${t.label}<span class="arrow" aria-hidden="true">→</span></div>
-      <div>
+      <div class="tile-head"><span class="stat-block-label">${t.label}</span><span class="arrow" aria-hidden="true">→</span></div>
+      <div class="tile-main">
+        <div class="tile-figure">${t.body}<div class="stat-block-sub">${t.sub}</div></div>
         ${t.spark || ""}
-        ${t.body}
-        <div class="stat-block-sub">${t.sub}</div>
-        ${t.more ? `<div class="tile-more">${t.more}</div>` : ""}
       </div>
+      ${t.more ? `<div class="tile-more">${t.more}</div>` : ""}
     </a>`).join("");
 }
 
@@ -1347,13 +1560,19 @@ function trackListHtml(list) {
     <div class="artist-row"><span class="artist-rank">#${i + 1}</span>
       <span>${esc(r.title)}${r.artist ? ` <span class="track-artist">— ${artistHtml(r.artist)}</span>` : ""}</span></div>`).join("")}</div>`;
 }
-function pctHtml(cur, prev, title) {
+// 月・年が「まだ途中」か（今日がその月・その年の中）
+const monthPending = p => !!p && Number(p.year) === NOW.getFullYear() && p.m === NOW.getMonth() + 1;
+const yearPending  = y => !!y && String(y.year) === THIS_YEAR;
+const PENDING_CHIP = `<span class="pending-chip">集計中</span>`;
+// 前の月・年との比較。まだ途中の月・年は、前を下回っているあいだは出さない（これから増えるので）
+function pctHtml(cur, prev, title, pending = false) {
   if (!prev || !cur) return "";
   const pct = Math.round((cur - prev) / prev * 100);
+  if (pending && pct < 0) return "";
   const cls = pct > 0 ? "up" : pct < 0 ? "down" : "flat";
   const sign = pct > 0 ? "▲" : pct < 0 ? "▼" : "±";
   const text = pct >= 1000 ? `約${fmt(Math.round(cur / prev))}倍` : `${Math.abs(pct)}%`;      // 10倍を超える伸びは「◯倍」で出す
-  return `<span class="yoy ${cls}" title="${title}">${sign} ${text}</span>`;
+  return `<span class="yoy ${cls}" title="${title}${pending ? "（集計中）" : ""}">${sign} ${text}</span>`;
 }
 
 /* ===========================
@@ -1401,7 +1620,7 @@ function periodCardHtml(p, title, isLatest, isBest, trackLabel, showHours, pendi
   const nowBadge  = `<span class="badge"><span class="eq xs"><span></span><span></span><span></span></span>LATEST</span>`;
   const bestBadge = `<span class="badge best">🔥 BEST</span>`;
   const hours = showHours && p.minutes >= 60 ? ` <span class="sub-time">· ${fmtDur(p.minutes)}</span>` : "";
-  const chip = pending ? ` <span class="pending-chip">集計中</span>` : "";                     // まだ途中の週
+  const chip = pending ? ` ${PENDING_CHIP}` : "";                                              // まだ途中の週・月
   return `
     <article class="data-card anim ${isLatest ? "is-latest" : ""}">
       <div class="data-card-title"><span class="yr">${esc(p.year)}</span>${esc(title)}${isLatest ? nowBadge : ""}${isBest ? bestBadge : ""}</div>
@@ -1428,7 +1647,7 @@ function renderMonthly() {
   $("monthlyCount").textContent = canLimit && !monthlyExpanded ? `直近${data.length}か月 / 全${total}か月` : `${total}か月`;
 
   $("monthlyList").innerHTML = data.length
-    ? data.map(p => periodCardHtml(p, p.month, p === latest, p === best, "TOP TRACKS", true)).join("")
+    ? data.map(p => periodCardHtml(p, p.month, p === latest, p === best, "TOP TRACKS", true, monthPending(p))).join("")
     : `<div class="empty">${monthlyData.length ? "この年の記録はありません" : "まだ記録がありません"}</div>`;
 
   $("monthlyMore").innerHTML = !canLimit ? "" : monthlyExpanded
@@ -1455,16 +1674,18 @@ function renderMonthlyChart(animate = true) {
     return { y: Math.floor(k / 12), m: k % 12 + 1, row: byKey.get(k) || null };
   });
   const values = slots.map(s => s.row ? s.row.minutes : null);              // 記録のない月は棒なし
-  const have = values.filter(v => v !== null);
-  if (!have.length) { $("monthlyChartLabel").textContent = "MONTHLY TREND"; return; }
-  const avg = Math.round(have.reduce((a, b) => a + b, 0) / have.length);
-  const mark = values.reduce((last, v, i) => (v !== null ? i : last), 0);   // いちばん新しい月を濃い色に
+  if (!values.some(v => v !== null)) { $("monthlyChartLabel").textContent = "MONTHLY TREND"; return; }
+  const pending = slots.findIndex(s => monthPending(s.row));                // まだ途中の月（今月）
+  const done = values.filter((v, i) => v !== null && i !== pending);
+  const base = done.length ? done : values.filter(v => v !== null);
+  const avg = Math.round(base.reduce((a, b) => a + b, 0) / base.length);    // 平均は途中の月を除く
+  const mark = values.reduce((last, v, i) => (v !== null && i !== pending ? i : last), pending);   // 確定しているいちばん新しい月を濃い色に
 
   $("monthlyChartLabel").innerHTML =
-    `MONTHLY TREND<span class="label-sub">${year === "all" ? "直近12か月" : esc(year) + "年"} · 平均 ${fmt(avg)}分</span>`;
+    `MONTHLY TREND<span class="label-sub">${year === "all" ? "直近12か月" : esc(year) + "年"} · 平均 ${fmt(avg)}分${pending >= 0 ? "（集計中の今月を除く）" : ""}</span>`;
   monthChartInst = barChart($("monthlyChart"),
     slots.map((s, i) => (i === 0 || s.m === 1) && year === "all" ? [`${s.m}月`, String(s.y)] : `${s.m}月`),
-    values, slots.map(s => `${s.y}年 ${s.m}月`), avg, animate, mark);
+    values, slots.map((s, i) => `${s.y}年 ${s.m}月${i === pending ? "（集計中）" : ""}`), avg, animate, mark, { pending, pendingText: "今月はまだ途中" });
 }
 
 /* ===========================
@@ -1475,10 +1696,11 @@ function renderAnnual() {
   const data = [...yearlyData].reverse();
   $("annualList").innerHTML = data.length ? data.map(y => {
     const prev = yearlyData.find(p => Number(p.year) === Number(y.year) - 1);
+    const pend = yearPending(y);
     return `
     <article class="data-card anim">
       <div class="data-card-title">${esc(y.year)}</div>
-      <div class="data-card-time">⏱ ${fmt(y.minutes)} 分${y.songs ? ` · ${fmt(y.songs)} 曲` : ""} ${pctHtml(y.minutes, prev?.minutes, "前年比")}</div>
+      <div class="data-card-time">⏱ ${fmt(y.minutes)} 分${y.songs ? ` · ${fmt(y.songs)} 曲` : ""} ${pctHtml(y.minutes, prev?.minutes, "前年比", pend)}${pend ? ` ${PENDING_CHIP}` : ""}</div>
       ${serviceHtml(y)}
       <hr class="data-card-divider">
       <div class="mini-label">TOP ARTISTS</div>
@@ -1557,9 +1779,9 @@ function renderAnnualChart(animate = true) {
         }
       },
       scales: {
-        x: { stacked: true, grid: { display: false }, ticks: { color: textColor, maxRotation: 0, autoSkip: true, font: { family: "'Space Mono'", size: 10 } } },
+        x: { stacked: true, grid: { display: false }, ticks: { color: textColor, maxRotation: 0, autoSkip: true, font: TICK_FONT } },
         y: { stacked: true, beginAtZero: true, grid: { color: gridColor }, border: { display: false },
-             ticks: { color: textColor, font: { family: "'Space Mono'", size: 10 }, callback: v => fmt(v) } }
+             ticks: { color: textColor, font: TICK_FONT, callback: v => fmt(v) } }
       }
     }
   });
@@ -1587,19 +1809,23 @@ function linkLives() {
   });
 }
 
+// 一覧に並べる上限（ARTISTS_MAX が 0 なら上限なし）
+const artistCap = () => ARTISTS_MAX > 0 ? ARTISTS_MAX : Infinity;
+
+// 上の3つの数字。Artistタブにある行だけから出す（タブを上位100行だけにしても、全員ぶん入れても意味が変わらない書き方にする）
 function renderArtistStats() {
   if (!artistData.length) return;
-  const top = artistData[0];
+  const top = artistData[0], n = artistData.length;
   const totalMin = artistData.reduce((a, b) => a + b.minutes, 0);
-  const totalPlays = artistData.reduce((a, b) => a + b.plays, 0);
   const firsts = artistData.filter(a => a.firstNum).sort((a, b) => a.firstNum - b.firstNum);
   const lasts  = artistData.filter(a => a.lastNum).sort((a, b) => b.lastNum - a.lastNum);
   $("artistTopName").textContent = top.artist;
   $("artistTopSub").innerHTML  = dots([`${fmt(top.minutes)}分（${fmtDur(top.minutes)}）`, `${fmt(top.plays)}回`]);
-  setCount($("artistTotal"), artistData.length, "組");
+  setCount($("artistTotal"), n, "組");
+  $("artistTotalSub").innerHTML = dots(["シートにある数", n > artistCap() ? `一覧は上位${fmt(artistCap())}組` : ""]);
   setCount($("artistMinutes"), totalMin, "分");
   const period = firsts.length && lasts.length ? `${firsts[0].first} 〜 ${lasts[0].last}` : "";
-  $("artistMinutesSub").textContent = [period, totalPlays ? `${fmt(totalPlays)}回` : ""].filter(Boolean).join(" · ");
+  $("artistMinutesSub").innerHTML = dots([`${fmt(n)}組の合計`, period]);
 }
 
 // 1組ぶんの行
@@ -1610,8 +1836,8 @@ function artistItemHtml(a) {
   const range = a.first && a.last ? (a.first === a.last ? a.first : `${a.first} → ${a.last}`) : "";   // 聴いた期間
   const meta = facts + (range ? `<span class="sep"> · </span><span class="range">${esc(range)}</span>` : "");
   return `
-    <article class="artist-item anim">
-      <div class="artist-item-rank">#${a.rank}</div>
+    <article class="artist-item anim ${a.rank <= 3 ? "top3" : ""}">
+      <div class="artist-item-rank">${a.rank}</div>
       <div>
         <div class="artist-item-head">
           <span class="artist-item-name">${esc(a.artist)}${a.lives ? ` <span class="ticket-tag live-tag">ライブ ${a.lives}回</span>` : ""}</span>
@@ -1650,11 +1876,13 @@ function renderArtists() {
   // 検索中は、名前がぴったり同じものを先頭に
   if (q) data.sort((a, b) => ((b.artist === raw) - (a.artist === raw)) || ((b.nkey === q) - (a.nkey === q)));
 
-  $("artistCount").textContent = q ? `${fmt(data.length)}組 / 全${fmt(artistData.length)}組` : `${fmt(artistData.length)}組`;
+  const cap = artistCap(), all = artistData.length;
+  $("artistCount").textContent = q ? `${fmt(data.length)}組 / 全${fmt(all)}組` : all > cap ? `上位${fmt(cap)}組 / 全${fmt(all)}組` : `${fmt(all)}組`;
 
   const hit = q && data.length ? data[0] : null;
   const rest = hit ? data.slice(1) : data;
-  const shown = rest.slice(0, artistsShown);
+  const listed = rest.slice(0, cap);                          // 一覧に並べるのは上限まで（検索はシートの全員から探す）
+  const shown = listed.slice(0, artistsShown);
   $("artistSpotlight").innerHTML = hit ? spotlightHtml(hit) : "";
 
   let empty = "";
@@ -1664,8 +1892,10 @@ function renderArtists() {
     empty = `「${esc(raw)}」は見つかりませんでした。Spotifyでの表記（英字のことがあります）で試すか、シートの alias 列に別名を書いてください`;
   }
   $("artistList").innerHTML = empty ? `<div class="empty">${empty}</div>` : shown.map(artistItemHtml).join("");
-  $("artistMore").innerHTML = rest.length > shown.length
-    ? `<button class="more-btn" onclick="moreArtists()">もっと見る（残り${fmt(rest.length - shown.length)}組） ↓</button>` : "";
+  const beyond = rest.length - listed.length;                 // 上限の外にいる組数
+  $("artistMore").innerHTML = listed.length > shown.length
+    ? `<button class="more-btn" onclick="moreArtists()">もっと見る（残り${fmt(listed.length - shown.length)}組） ↓</button>`
+    : beyond > 0 ? `<p class="list-note">一覧は${q ? "" : "上位"}${fmt(cap)}組までです。ほかの${fmt(beyond)}組は${q ? "言葉を足して絞り込めます" : "検索で探せます"}</p>` : "";
 }
 function moreArtists() {
   artistsShown += ARTISTS_SHOW;
@@ -1762,7 +1992,7 @@ function ticketHtml(l) {
 // 複数のアーティストが出た公演（フェスなど）のチケット：公演名を見出しに、出演者を並べる
 function eventTicketHtml(ev) {
   return `
-    <article class="ticket fes anim ${ev.upcoming ? "upcoming" : ""}">
+    <article class="ticket fes ${ev.acts.length >= FES_WIDE ? "wide" : ""} anim ${ev.upcoming ? "upcoming" : ""}">
       <div class="ticket-stub">${stubHtml(ev)}</div>
       <div class="ticket-body">
         <div class="ticket-artist">${esc(ev.live) || "—"}</div>
@@ -1803,8 +2033,32 @@ function renderLive() {
     }
     html += it.acts.length > 1 ? eventTicketHtml(it) : ticketHtml(it.acts[0]);
   });
-  const wide = items.some(it => it.acts.length > 1);                          // 出演者の多いチケットがあるときは幅を広めに
-  $("liveList").innerHTML = `<div class="live-grid ${wide ? "events" : ""}">${html}</div>`;
+  $("liveList").innerHTML = `<div class="live-grid">${html}</div>`;
+  packTickets();
+}
+// チケットを行にすきまなく並べる：フェス（出演者が FES_WIDE 組以上）は2列ぶん、ほかは1列ぶん。
+// 次のチケットがその行に入りきらないときは、行の最後のチケットを右端まで広げる（年の最後の行は、フェスだけ広げる）
+function packTickets() {
+  const grid = document.querySelector("#liveList .live-grid");
+  if (!grid || !grid.offsetWidth) return;                                      // Liveを開いていない間は並べない（開いたときに並べる）
+  const tickets = [...grid.children];
+  tickets.forEach(el => { el.style.gridColumn = ""; });                        // 前回の幅を外してから列数を数える（残したままだと列数を数え間違える）
+  const cols = (getComputedStyle(grid).gridTemplateColumns.match(/[\d.]+px/g) || []).length || 1;   // いまの画面幅での列数
+  const isWide = el => el.classList.contains("wide");
+  let row = [], used = 0;
+  const close = fill => {
+    if (fill && row.length && used < cols) row.at(-1).span += cols - used;
+    row.forEach(r => { r.el.style.gridColumn = cols > 1 ? `span ${r.span}` : ""; });   // 1列のとき（スマホ）はCSSのまま
+    row = []; used = 0;
+  };
+  tickets.forEach(el => {
+    if (!el.classList.contains("ticket")) { close(row.length > 0 && isWide(row.at(-1).el)); return; }   // 年の区切り
+    const need = isWide(el) ? Math.min(2, cols) : 1;
+    if (used + need > cols) close(true);
+    row.push({ el, span: need });
+    used += need;
+  });
+  close(row.length > 0 && isWide(row.at(-1).el));
 }
 // Artistsページの「ライブの記録を見る」を押したとき：そのアーティストで検索した状態でLiveページを開く
 function openLive(name) {
@@ -1831,7 +2085,7 @@ function stripes(color) {
   g.stroke();
   return g.createPattern(c, "repeat");
 }
-// opt.pending ＝ まだ途中の棒の番号（しま模様で描く） / opt.compact ＝ 小さい枠用に目盛りを減らす
+// opt.pending ＝ まだ途中の棒の番号（しま模様で描く） / opt.pendingText ＝ その棒の説明 / opt.compact ＝ 小さい枠用に目盛りを減らす
 function barChart(canvas, labels, values, titles, avg, animate, mark, opt = {}) {
   const gridColor = cssVar("--chart-grid");
   const textColor = cssVar("--text-muted");
@@ -1880,7 +2134,7 @@ function barChart(canvas, labels, values, titles, avg, animate, mark, opt = {}) 
             label: c => c.raw == null ? "記録なし" : `${fmt(c.parsed.y)} 分`,
             afterLabel: c => {
               if (c.raw == null) return "";                                  // 記録のない週・月
-              if (c.dataIndex === pending) return "今週はまだ途中";          // 途中の週は平均と比べない
+              if (c.dataIndex === pending) return opt.pendingText || "今週はまだ途中";   // 途中の週・月は平均と比べない
               const d = c.parsed.y - avg;
               return `平均比 ${d >= 0 ? "+" : "−"}${fmt(Math.abs(d))} 分`;
             }
@@ -1888,9 +2142,9 @@ function barChart(canvas, labels, values, titles, avg, animate, mark, opt = {}) 
         }
       },
       scales: {
-        x: { grid: { display: false }, ticks: { color: textColor, maxRotation: 0, autoSkip: true, font: { family: "'Space Mono'", size: 10 } } },
+        x: { grid: { display: false }, ticks: { color: textColor, maxRotation: 0, autoSkip: true, font: TICK_FONT } },
         y: { beginAtZero: true, grid: { color: gridColor }, border: { display: false },
-             ticks: { color: textColor, maxTicksLimit: opt.compact ? 4 : 11, font: { family: "'Space Mono'", size: 10 }, callback: v => fmt(v) } }
+             ticks: { color: textColor, maxTicksLimit: opt.compact ? 4 : 11, font: TICK_FONT, callback: v => fmt(v) } }
       }
     }
   });
@@ -1915,12 +2169,24 @@ function renderChart(animate = true) {
   if (typeof Chart === "undefined" || !weeklyData.length) return;
   const recent = weeklyData.slice(-CHART_WEEKS);
   const d = weekSeries(recent);
-  $("chartLabel").textContent = `直近${recent.length}週 · 平均 ${fmt(d.avg)}分${d.pending >= 0 ? "（集計中の今週を除く）" : ""}`;
+  $("chartLabel").innerHTML = `WEEKLY TREND<span class="label-sub">直近${recent.length}週 · 平均 ${fmt(d.avg)}分${d.pending >= 0 ? "（集計中の今週を除く）" : ""}</span>`;
   if (chartInst) chartInst.destroy();
   chartInst = barChart($("weeklyChart"), d.labels, d.values, d.titles, d.avg, animate, d.mark, { pending: d.pending, compact: true });
 }
+// 週の並びを「1週＝1枠」に直す：週の日付が読めるときは、記録のない週の枠を空（week: null）で入れる
+function weekSlots(list) {
+  const starts = list.map(w => weekInfo(w).start);
+  const WEEK = 7 * 86400000;
+  const slot = t => Math.round((t - starts[0]) / WEEK);
+  const dated = list.length > 0 && starts.every((t, i) => t && (i === 0 || slot(t) > slot(starts[i - 1])));
+  const size = dated ? slot(starts.at(-1)) + 1 : list.length;
+  if (!dated || size === list.length || size > TREND_WEEKS_MAX * 2) return list.map(w => ({ week: w }));
+  const out = Array.from({ length: size }, (_, k) => ({ week: null, date: new Date(starts[0].getTime() + k * WEEK + 3600000) }));
+  list.forEach((w, i) => { out[slot(starts[i])].week = w; });
+  return out;
+}
 // Weeklyページのグラフ：選んだ年（「すべての年」なら全期間）の週の推移。多すぎるときは直近 TREND_WEEKS_MAX 週
-// 週の日付が読めるときは、記録のない週をあけて並べる（間が抜けている時期が分かるように）
+// 記録のない週はあけて並べる（間が抜けている時期が分かるように）
 function renderWeeklyTrend(animate = true) {
   if (typeof Chart === "undefined") return;
   if (weeklyTrendInst) { weeklyTrendInst.destroy(); weeklyTrendInst = null; }
@@ -1930,44 +2196,85 @@ function renderWeeklyTrend(animate = true) {
   if (!all) { $("weeklyTrendLabel").textContent = "WEEKLY TREND"; return; }
   if (all > TREND_WEEKS_MAX) list = list.slice(-TREND_WEEKS_MAX);
   const d = weekSeries(list);
-
-  const starts = list.map(w => weekInfo(w).start);
-  const WEEK = 7 * 86400000;
-  const slot = t => Math.round((t - starts[0]) / WEEK);
-  const dated = starts.every((t, i) => t && (i === 0 || slot(t) > slot(starts[i - 1])));
-  const size = dated ? slot(starts.at(-1)) + 1 : list.length;
-  if (dated && size > list.length && size <= TREND_WEEKS_MAX * 2) {
-    const labels = Array(size).fill(""), values = Array(size).fill(null), titles = Array(size).fill("");
-    list.forEach((w, i) => { const k = slot(starts[i]); labels[k] = d.labels[i]; values[k] = d.values[i]; titles[k] = d.titles[i]; });
-    for (let k = 0; k < size; k++) if (!labels[k]) {              // 記録のない週にも日付の目盛りを付ける
-      const t = new Date(starts[0].getTime() + k * WEEK + 3600000);
-      labels[k] = `${t.getMonth() + 1}/${t.getDate()}`;
-      titles[k] = `${t.getFullYear()} / ${labels[k]}`;
-    }
-    Object.assign(d, { labels, values, titles,
-      mark: d.mark >= 0 ? slot(starts[d.mark]) : -1, pending: d.pending >= 0 ? slot(starts[d.pending]) : -1 });
-  }
+  const slots = weekSlots(list);
+  const at = i => i >= 0 ? slots.findIndex(sl => sl.week === list[i]) : -1;      // list の i 番目が、枠の何番目か
+  const labels = slots.map(sl => sl.week ? sl.week.week : `${sl.date.getMonth() + 1}/${sl.date.getDate()}`);
+  const values = slots.map(sl => sl.week ? sl.week.minutes : null);
+  const titles = slots.map((sl, k) => sl.week ? d.titles[list.indexOf(sl.week)] : `${sl.date.getFullYear()} / ${labels[k]}`);
 
   const scope = list.length < all ? `直近${list.length}週` : year === "all" ? `全${all}週` : `${esc(year)}年 · ${all}週`;
   $("weeklyTrendLabel").innerHTML = `WEEKLY TREND<span class="label-sub">${scope} · 平均 ${fmt(d.avg)}分</span>`;
-  weeklyTrendInst = barChart($("weeklyTrend"), d.labels, d.values, d.titles, d.avg, animate, d.mark, { pending: d.pending });
+  weeklyTrendInst = barChart($("weeklyTrend"), labels, values, titles, d.avg, animate, at(d.mark), { pending: at(d.pending) });
+}
+// Homeの帯のうしろの棒：記録のある週ぜんぶ（多いときは直近 TREND_WEEKS_MAX 週）を、古い順に左から並べる
+function renderSkyline() {
+  const list = weeklyData.slice(-TREND_WEEKS_MAX);
+  const max = Math.max(1, ...list.map(w => w.minutes));
+  $("heroSkyline").innerHTML = weekSlots(list).map((sl, k) => sl.week
+    ? `<i class="${sl.week === list.at(-1) ? "on" : ""}" style="--k:${k};height:${Math.max(3, sl.week.minutes / max * 100).toFixed(1)}%"></i>`
+    : `<i class="gap"></i>`).join("");
 }
 
 /* ===========================
-   THEME
+   THEME（ライト/ダーク と 配色）
 =========================== */
+// スマホのアドレスバーなどの色を、いまのページの地色に合わせる
+function syncThemeMeta() {
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", cssVar("--surface-solid"));
+}
 function applyTheme(dark) {
   document.body.classList.toggle("dark", !!dark);
   $("themeBtn").textContent = dark ? "☀" : "🌙";
   $("themeBtn").setAttribute("aria-label", dark ? "ライトモードにする" : "ダークモードにする");
+  syncThemeMeta();
+}
+function applyColor(id) {
+  const color = COLORS.some(c => c.id === id) ? id : DEFAULT_COLOR;
+  document.body.dataset.color = color;
+  document.querySelectorAll("#colorMenu .swatch").forEach(b => b.setAttribute("aria-checked", String(b.dataset.pick === color)));
+  syncThemeMeta();
+}
+// 見た目を切り替える演出：押したボタンを中心に、新しい色が円く広がる（対応していないブラウザではすぐ切り替わる）
+let lookSeq = 0;
+function switchLook(origin, change) {
+  const run = () => { change(); if (weeklyData.length) renderSectionChart(false); };
+  if (REDUCED || !document.startViewTransition) { run(); return; }
+  const r = origin.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const root = document.documentElement;
+  root.style.setProperty("--vt-x", `${x}px`);
+  root.style.setProperty("--vt-y", `${y}px`);
+  root.style.setProperty("--vt-r", `${Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)))}px`);
+  root.classList.add("theme-vt");
+  const seq = ++lookSeq;
+  const vt = document.startViewTransition(run);
+  vt.ready.catch(() => {});                                   // 続けて押して途中で打ち切られたときの通知は無視する
+  vt.finished.catch(() => {}).then(() => { if (seq === lookSeq) root.classList.remove("theme-vt"); });   // 最後の1回が終わってから外す
 }
 function toggleTheme() {
   $("themeBtn").classList.toggle("spin");
   const dark = !document.body.classList.contains("dark");
-  applyTheme(dark);
+  switchLook($("themeBtn"), () => applyTheme(dark));
   try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
-  if (!weeklyData.length) return;
-  renderSectionChart();
+}
+
+// 配色メニュー
+function toggleColorMenu(open) {
+  const menu = $("colorMenu"), show = open ?? menu.classList.contains("hidden");
+  menu.classList.toggle("hidden", !show);
+  $("colorBtn").setAttribute("aria-expanded", String(show));
+}
+function pickColor(id) {
+  toggleColorMenu(false);
+  if (id === document.body.dataset.color) return;
+  switchLook($("colorBtn"), () => applyColor(id));
+  try { localStorage.setItem("color", id); } catch (e) {}
+}
+function setupColorMenu() {
+  $("colorMenu").innerHTML = `<div class="color-menu-title">COLOR</div>` + COLORS.map(c =>
+    `<button class="swatch" role="menuitemradio" aria-checked="false" data-pick="${esc(c.id)}"><i data-color="${esc(c.id)}"></i>${esc(c.name)}</button>`).join("");
+  $("colorMenu").addEventListener("click", e => { const b = e.target.closest("[data-pick]"); if (b) pickColor(b.dataset.pick); });
+  document.addEventListener("click", e => { if (!e.target.closest?.(".color-wrap")) toggleColorMenu(false); });   // メニューの外を押したら閉じる
+  document.addEventListener("keydown", e => { if (e.key === "Escape") toggleColorMenu(false); });
 }
 
 /* ===========================
@@ -1981,12 +2288,35 @@ function showSection() {
   SECTIONS.forEach(s => $(s).classList.toggle("hidden", s !== id));
   document.querySelectorAll(".tab").forEach(t =>
     t.dataset.section === id ? t.setAttribute("aria-current", "page") : t.removeAttribute("aria-current"));
+  movePill();
+  if (id === "live") packTickets();
   window.scrollTo({ top: 0 });
   enterSection(id);
   if (!weeklyData.length) return;
   renderSectionChart();
 }
 window.addEventListener("hashchange", showSection);
+
+// いま開いているタブの下に丸い印を置く（タブの位置と大きさに合わせる）。タブを切り替えるとすべって移動する
+function movePill() {
+  const tabs = document.querySelector(".tabs"), cur = tabs.querySelector('.tab[aria-current="page"]');
+  if (!cur || !cur.offsetWidth) { tabs.classList.remove("has-pill"); return; }
+  tabs.style.setProperty("--pill-x", `${cur.offsetLeft}px`);
+  tabs.style.setProperty("--pill-y", `${cur.offsetTop}px`);
+  tabs.style.setProperty("--pill-w", `${cur.offsetWidth}px`);
+  tabs.style.setProperty("--pill-h", `${cur.offsetHeight}px`);
+  tabs.classList.add("has-pill");
+  requestAnimationFrame(() => requestAnimationFrame(() => tabs.classList.add("pill-ready")));   // 最初の1回は動かさずに置く
+}
+window.addEventListener("resize", () => { movePill(); packTickets(); });
+// Liveの一覧の幅が変わったら並べ直す（画面の回転、スクロールバーが出たり消えたりしたとき など）
+if (window.ResizeObserver) {
+  let liveWidth = 0;
+  new ResizeObserver(entries => {
+    const w = Math.round(entries[0].contentRect.width);
+    if (w && w !== liveWidth) { liveWidth = w; packTickets(); }
+  }).observe($("liveList"));
+}
 
 // 表示中のタブをもう一度押したら上にスクロール
 document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
@@ -1996,12 +2326,16 @@ document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
 /* ===========================
    INIT
 =========================== */
+setupColorMenu();
+applyColor(document.body.dataset.color);
 applyTheme(document.body.classList.contains("dark"));
 if (artistUrl) $("artistsTab").classList.remove("hidden");
 try { localStorage.removeItem("mma-cache-v1"); } catch (e) {}   // 古い形式の保存データを消す
 setupSpotify();
 showSection();
 loadData();
+// 文字（書体）の読み込みが終わったら、タブの印とグラフの目盛りを置き直す
+document.fonts?.ready.then(() => { movePill(); if (hasRendered) renderSectionChart(false); });
 </script>
 </body>
 </html>
